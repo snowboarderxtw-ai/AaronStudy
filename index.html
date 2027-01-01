@@ -84,7 +84,7 @@ th{font-size:15px;color:var(--sub)}
 .w .qt{font-size:16px}
 .note{background:var(--sel);border:1px solid #d9bd52;border-radius:6px;padding:10px 14px;margin:12px 0}
 @media(max-width:560px){.paper{padding:18px 14px}.q{grid-template-columns:34px minmax(0,1fr)}.score{font-size:46px}h1{font-size:25px}.mark{left:-11px}.bar .home{width:100%}.bar{gap:4px 11px}.bar a{font-size:16px}.vt td,.vt th{padding:9px 6px}}
-.orig{font:19px/1.7 var(--kai)}.vt td:first-child{min-width:7em}.hzh .zh,.hen .en{display:inline-block;min-width:3em}.unav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.unav .btn{text-align:left;padding:8px 12px}
+.adv{display:inline-block;background:var(--board);color:#fff;border-radius:4px;font-size:13px;line-height:1.5;padding:0 7px;margin-right:8px;vertical-align:2px}.orig{font:19px/1.7 var(--kai)}.vt td:first-child{min-width:7em}.hzh .zh,.hen .en{display:inline-block;min-width:3em}.unav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.unav .btn{text-align:left;padding:8px 12px}
 .dt2{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:0 14px}.dt2 dt,.dt2 dd{margin:0;padding:8px 0;border-bottom:1px dashed var(--line)}@media(max-width:560px){.dt2{grid-template-columns:96px minmax(0,1fr)}}
 </style>
 </head>
@@ -645,6 +645,8 @@ const GENS={
  zo:{u:'T',t:'理解',wk:'w2',f(r){const i=Math.floor(r()*12),o=[1,11,3].map(d=>(i+d)%12);return r()<.5?{q:`生肖屬「${ANI[i]}」，對應哪一個地支？`,o:[ZHI[i],...o.map(x=>ZHI[x])],e:`子丑寅卯（鼠牛虎兔）、辰巳午未（龍蛇馬羊）、申酉戌亥（猴雞狗豬）。`}:{q:`「${pick(r,GAN.split('').filter((_,g)=>g%2===i%2))+ZHI[i]}」年出生的人，生肖是什麼？`,o:[ANI[i],...o.map(x=>ANI[x])],e:`看第二個字「${ZHI[i]}」，屬${ANI[i]}。天干（第一個字）不影響生肖。`}}},
  year:{u:'T',t:'理解',wk:'w2',f(r){const y=2000+Math.floor(r()*30),d=1+Math.floor(r()*6),z=y+d;return{q:`西元 ${y} 年是${gz(y)}年，那麼 ${z} 年是什麼年？`,o:[gz(z),gz(z+1),GAN[(z-4)%10]+ZHI[(z-4+2)%12],GAN[(z-4+2)%10]+ZHI[(z-4)%12]],e:`天干和地支都往後數 ${d} 個：${gz(y)} → ${Array.from({length:d},(_,i)=>gz(y+i+1)).join(' → ')}。`}}},
  sort:{u:'T',t:'理解',wk:'w5',f(r){const s=shuf(AGE.filter(a=>!/、/.test(a[1])),r).filter((a,i,l)=>l.findIndex(b=>b[3]===a[3])===i).slice(0,4).sort((a,b)=>a[3]-b[3]),n=x=>x.map(a=>a[0]).join('→'),[a,b,c,d]=s;return{q:'年齡由小到大，哪一個正確？',k:n(s),o:[n(s),n([b,a,c,d]),n([a,c,b,d]),n([a,b,d,c])],e:s.map(a=>`${a[0]} ${a[3]}`).join('、')}}},
+ age3:{u:'T',t:'理解',lv:2,wk:'w1',f(r){const s=shuf([['古稀',70],['花甲',60],['不惑',40],['而立',30],['弱冠',20],['志學',15],['破瓜',16],['期頤',100]],r).slice(0,3),[a,b,c]=s,n=a[1]+b[1]+c[1];return{q:`三個人的年齡分別是${a[0]}、${b[0]}、${c[0]}，加起來是幾歲？（填數字）`,a:numA(n),e:`${a[0]} ${a[1]}＋${b[0]} ${b[1]}＋${c[0]} ${c[1]}＝${n}`}}},
+ span:{u:'T',t:'理解',lv:2,wk:'w2',f(r){const i=Math.floor(r()*9),d=1+Math.floor(r()*3),j=i+d,n=(d+1)*2;return{q:`從${ZHI[i]}時到${ZHI[j]}時，前後最多有幾個小時？（填數字）`,a:numA(n),e:`${ZHI[i]}時從 ${(23+2*i)%24} 點開始，${ZHI[j]}時到 ${(25+2*j)%24||24} 點結束，跨了 ${d+1} 個時辰，${d+1}×2＝${n} 小時。`}}},
 };
 // ===== 一步一步練 =====
 const DR=(()=>{const r=Math.random,p=a=>pick(r,a),st=(ask,ans,others,tip)=>({ask,ans:String(ans),o:shuf([...new Set([ans,...others].map(String))]),tip});
@@ -662,6 +664,143 @@ const DR=(()=>{const r=Math.random,p=a=>pick(r,a),st=(ask,ans,others,tip)=>({ask
  w5(){const t=[['一刻','15 分鐘',.01],['一個時辰','2 小時',.08],['一旬','10 天',10],['兼旬','20 天',20],['一世','30 年',10950],['一甲子','60 年',21900],['一世紀','100 年',36500]],al=AGE.filter(a=>!/、/.test(a[1]));
   const T=r()<.45,[x,y]=T?shuf(t).slice(0,2):(()=>{const a=p(al);return[a,p(al.filter(b=>b[3]!==a[3]))]})(),v=z=>T?z[1]:z[3]+' 歲',k=T?2:3,pool=T?t.map(z=>z[1]):[...new Set(al.map(z=>z[3]+' 歲'))],ws=z=>shuf(pool.filter(q=>q!==v(z))).slice(0,3),big=x[k]>y[k]?x:y,sm=big===x?y:x;
   return{q:`「${x[0]}」和「${y[0]}」，哪一個${T?'比較長':'年紀比較大'}？`,s:[st(`「${x[0]}」是多少？`,v(x),ws(x),`${x[0]}＝${v(x)}`),st(`「${y[0]}」是多少？`,v(y),ws(y),`${y[0]}＝${v(y)}`),st(`哪一個${T?'比較長':'比較大'}？`,big[0],[sm[0]],`${v(big)} ＞ ${v(sm)}`)],full:`${sm[0]}（${v(sm)}）＜ ${big[0]}（${v(big)}）`}}}})();
+
+// ===== 進階題 [單元, 題型, 題目, 選項(正解在前) 或 {a:[答案]}, 解析, 弱點] =====
+const ADV=[
+['L7','理解','哪一組「為」的意思相同？',['以叢草「為」林／凹者「為」壑','項「為」之強／盡「為」所吞','「為」之怡然稱快／未「為」良醫也','盡「為」所吞／土礫凸者「為」丘'],'兩個都是「當作」。項為之強、為之怡然＝因為；盡為所吞＝被；未為良醫＝是。','w4'],
+['L7','理解','哪一組的「之」都是代詞（指人、物或事）？',['昂首觀「之」／驅「之」別院','物外「之」趣／項為「之」強','心「之」所向／使「之」沖煙飛鳴','送孟浩然「之」廣陵／修書迎「之」'],'觀之＝看蚊子，驅之＝趕蝦蟆。物外之趣＝的；心之所向＝助詞，沒有意思；之廣陵＝往。','w4'],
+['L7','理解','「舌一吐而二蟲盡為所吞」改成主動句，意思不變的是？',['癩蝦蟆舌一吐，吞盡二蟲','二蟲舌一吐，吞盡癩蝦蟆','余舌一吐，吞盡二蟲','二蟲盡吞其舌'],'「為所吞」是被動，省略了「癩蝦蟆」。','w4'],
+['L7','理解','作者先寫「龐然大物，拔山倒樹而來」，再寫「蓋一癩蝦蟆也」，這樣安排的效果是？',['先寫感受再揭曉，製造驚奇','先寫結果再寫原因，讓人放心','說明癩蝦蟆有多種名稱','表示作者記錯了順序'],'先讓讀者跟著緊張，最後才知道是癩蝦蟆，更有趣。'],
+['L7','理解','和「夏蚊成雷」一樣用了誇飾的詩句是？',['白髮三千丈','兩個黃鸝鳴翠柳','春眠不覺曉','粒粒皆辛苦'],'頭髮不可能長三千丈，是李白用來形容憂愁很深。'],
+['L7','理解','哪一句的「明察秋毫」用得正確？',['法官明察秋毫，發現了證詞裡的小破綻','窗外的風景明察秋毫，美極了','他很粗心，寫作業總是明察秋毫','這副眼鏡擦得明察秋毫'],'形容「人」的眼力或觀察力敏銳，不能形容風景或眼鏡。'],
+['L7','理解','「留蚊於素帳中，徐噴以煙」還原成白話語序，哪一個正確？',['把蚊子留在白色蚊帳裡，用煙慢慢噴','把白色蚊帳留給蚊子，慢慢點火','在蚊帳裡慢慢留下煙','用蚊子慢慢噴煙'],'「於素帳中」、「以煙」在古文裡放在動詞後面，翻譯時要移到前面。'],
+// L8
+['L8','理解','〈黃鶴樓送孟浩然之廣陵〉的「之」，和哪一句的「之」意思相同？',['吾欲「之」南海','昂首觀「之」','物外「之」趣','驅「之」別院'],'後面都接地名，是「往、到」。','w4'],
+['L8','理解','李白用美麗的春景來寫離愁。哪一句也是用美好的景物反襯哀傷？',['國破山河在，城春草木深','小荷才露尖尖角，早有蜻蜓立上頭','飛流直下三千尺','慈母手中線，遊子身上衣'],'杜甫寫春天草木茂盛，反而襯出國家殘破的悲傷。'],
+['L8','理解','《莊子》說「小人之交甘若醴」（醴：甜酒）。這和課文哪一個說法最接近？',['小人對朋友綢繆甜蜜','君子的過錯如日月之蝕','得一知己可以無憾','談不來便緘默'],'一開始很甜，其實另有目的。相對的是「君子之交淡若水」。'],
+['L8','理解','哪一句的語詞用「錯」了？',['他們兩人「莫逆於心」，一見面就吵架','圖書館裡，大家都保持「緘默」','在老師「潛移默化」下，他也愛上閱讀','詐騙集團「無所不用其極」地騙錢'],'莫逆於心是心意相合、交情深厚，不會一見面就吵架。「莫逆」＝不違背。'],
+['L8','理解','「近在咫尺，也有若千里之遙」用了映襯（對比）。哪一句也是映襯？',['房子很大，心卻很擠','月亮像一個銀盤','風在我耳邊輕聲說話','難道你不想試試看嗎'],'大和擠形成對比。其他依序是譬喻、擬人、設問。'],
+['L8','理解','志明問小安數學，小安不會，但馬上說出可以查哪本書，還補充了相關的故事。小安屬於哪一種益友？',['友多聞','友直','友諒','點頭之交'],'見識廣博＝多聞。直是正直，諒是誠信。'],
+// L9
+['L9','理解','課文認為苦練是成功的「必要條件」。哪一個推論正確？',['成功的人都苦練過','苦練的人都會成功','沒有成功的人都沒苦練','有天分的人不必苦練'],'沒有苦練就不會成功，但苦練了也不保證成功。'],
+['L9','理解','如果要替這篇文章再加一個例子，哪一個最適合？',['發明家試了上千種材料，才做出耐用的燈絲','有人中了樂透，一夜致富','有位歌手沒練過歌，卻突然爆紅','有人抽籤抽到好學校'],'例子要能支持「苦練才有成就」的論點。'],
+['L9','理解','「人一能之，己百之」的意思是？',['別人做一次就會，我就做一百次','一個人可以抵一百個人','別人有一個，我要有一百個','做一次就能學會一百種本領'],'天分不如人，就用一百倍的努力補上，和「勤能補拙」相通。'],
+['L9','理解','哪一個語詞和「臨渴掘井」意思相反？',['未雨綢繆','臨陣磨鎗','臨時抱佛腳','守株待兔'],'未雨綢繆是事先準備好。'],
+['L9','理解','哪一句的用字完全正確？',['他好高騖遠，計畫都沒完成','球迷對門票趨之若騖','她心無旁鶩地練琴','大家對新手機趨之若務'],'追求用「騖」（馬），一群鴨子用「鶩」（鳥）：趨之若鶩、心無旁騖。','w6'],
+['L9','理解','作者直接引用魯賓斯坦說的話，主要效果是？',['由成功者親口說，更有說服力','讓文章看起來更長','證明作者認識他','讓故事變得好笑'],'這叫「現身說法」，是議論文常用的舉例方法。'],
+// L10
+['L10','理解','〈玫瑰淚〉用「我」來敘述。這種寫法最大的效果是？',['讀者和「我」一起慢慢發現真相','讀者一開始就知道結局','可以知道每個人的想法','讓故事變成真實新聞'],'第一人稱只知道「我」看到的事，所以能製造懸疑，最後才揭曉。'],
+['L10','理解','哪一項「不是」為結局埋下的伏筆？',['百貨商店裡擠滿了人','男孩說只能讓媽媽把娃娃帶給妹妹','男孩希望媽媽帶上自己的照片','報上刊登母女被車撞的新聞'],'商店擁擠是描寫耶誕節的背景，和結局沒有關係。'],
+['L10','理解','男孩感謝上帝讓錢變夠了，但讀者知道錢是主角偷偷放的。這種安排讓讀者感受到？',['男孩的天真和主角的善意','男孩很會說謊','主角想要被感謝','店員算錯了錢'],'讀者知道的比男孩多，所以更覺得感動和心疼。'],
+['L10','理解','題目「玫瑰淚」中，「玫瑰」和「淚」最適合解釋為？',['愛，以及失去親人的悲傷','花店，以及下雨','浪漫的愛情，以及分手','昂貴的禮物，以及後悔'],'白玫瑰是媽媽最愛的花，眼淚來自離別，也來自主角的感動。'],
+// S3
+['S3','理解','爸媽不直接給萊恩七十塊，這種教育方式最接近哪一句話？',['給他魚吃，不如教他釣魚','船到橋頭自然直','多一事不如少一事','近水樓臺先得月'],'讓孩子靠自己的力量完成。'],
+['S3','理解','哪一句是作者的「看法」，而不是「事實」？',['是父母的教育培育了這個奇蹟','萊恩努力四個月存到七十塊','第一口井開在烏干達','吉米後來住在萊恩家'],'事實可以查證；看法是作者自己的判斷。'],
+['S3','理解','題目「行動的水滴才能匯流大河」，和文中哪一件事最能互相呼應？',['許多小額捐款加起來，挖了很多口井','萊恩穿上最帥的衣服','萊恩第一次聽說有人沒水喝','吉米在學校很用功'],'一點一滴的行動聚集起來，力量就很大，就是「積少成多」。'],
+// D
+['D1','理解','哪一句的典故用「錯」了？',['這位大師的演講真是「拋磚引玉」，令人佩服','他倆實力相當，難免有「瑜亮情結」','別人有難，不該「落井下石」','他一直不肯看成績單，是「鴕鳥心態」'],'拋磚引玉是謙稱自己，拿來稱讚大師等於說他的演講是磚頭。','w3'],
+['D1','理解','哪一個語詞和「季布一諾」意思相反？',['開空頭支票','一諾千金','言必信，行必果','雞黍之約'],'開空頭支票＝答應了卻做不到。','w3'],
+['D1','理解','哪一組意思最接近？',['落井下石／乘人之危','投桃報李／水火不容','季布一諾／開空頭支票','拋磚引玉／鴕鳥心態'],'都是在別人危難時傷害他。','w3'],
+['D1','理解','甲：爸爸答應阿德考完帶他去動物園，當天下大雨，改天仍補去。乙：小琪在過世的老師墓前，唱完當年答應要唱的歌。甲、乙依序適合哪個典故？',['殺彘教子、季札掛劍','季札掛劍、殺彘教子','季布一諾、瑜亮情結','投桃報李、鴕鳥心態'],'甲是長輩對孩子守信，乙是對亡者守信。','w3'],
+['D2','理解','哪一句的典故用「錯」了？',['醫生細心替病人開刀，真是「越俎代庖」','他替同事「背黑鍋」，覺得很委屈','店家看到商機，都想來「分杯羹」','我的禮物只是「千里送鵝毛」，請收下'],'開刀本來就是醫生的工作，不是越權。','w3'],
+['D2','理解','哪一組意思最接近？',['兔死狗烹／過河拆橋','吐哺握髮／越俎代庖','千里送鵝毛／溢美之辭','李代桃僵／逢人說項'],'都是事成之後對有功的人忘恩負義。','w3'],
+['D2','理解','「周公吐哺，天下歸心」（曹操〈短歌行〉），曹操引用這個典故，是想表達什麼？',['自己也渴望得到人才','自己吃飯吃太快','想要當周公的臣子','勸人不要浪費食物'],'用周公「吐哺握髮」的故事，說明自己會禮遇賢才。','w3'],
+['D2','理解','主管說：「這件事我雖然沒有簽名，但如果當時我多問一句，他就不會受傷。」這最接近哪個典故的心情？',['我不殺伯仁，伯仁因我而死','城門失火，殃及池魚','不在其位，不謀其政','兔死狗烹，鳥盡弓藏'],'沒有直接造成，卻覺得自己有責任。殃及池魚是無辜受害的人。','w3'],
+['D3','理解','哪一句的典故用「錯」了？',['他熱情地請我吃「閉門羹」，每道菜都好吃','店長下了「逐客令」，鬧事的人才離開','這筆獎學金對他來說是「雪中送炭」','她「三折肱而成良醫」，很會照顧過敏的孩子'],'閉門羹是被拒絕在門外，不是真的請吃飯。','w3'],
+['D3','理解','哪一組意思「相反」？',['倒屣相迎／閉門羹','雪中送炭／及時雨','唾面自乾／逆來順受','三折肱而成良醫／吃一塹，長一智'],'一個熱情迎接，一個拒絕見面。其他三組意思相近。','w3'],
+['D3','理解','甲：沒買到票，就說電影一定很難看。乙：買到太大的鞋，就說這樣才透氣。丙：不敢打開成績單。甲、乙、丙依序是？',['酸葡萄、甜檸檬、鴕鳥心態','甜檸檬、酸葡萄、鴕鳥心態','酸葡萄、鴕鳥心態、甜檸檬','鴕鳥心態、甜檸檬、酸葡萄'],'得不到說不好；得到了硬說好；不敢面對。','w3'],
+// R
+['R','理解','「渡河而亡其舟」的「亡」，和哪一個「亡」意思相同？',['「亡」羊補牢','國家滅「亡」','家破人「亡」','傷「亡」慘重'],'都是「失去」。其他是滅亡或死亡。','w4'],
+['R','理解','「其益相去遠也」的「去」，和哪一個「去」意思相同？',['兩地相「去」百里','「去」除疾病','揚長而「去」','「去」年夏天'],'都是「距離」。','w4'],
+['R','理解','「國且危亡」的「且」，和哪一個「且」意思相同？',['年「且」九十（快要九十歲）','既高「且」瘦','暫「且」休息','況「且」天色已晚'],'都是「將要」。','w4'],
+['R','理解','「淳于髡說之以隱」的「說」，讀音和意思與哪一個相同？',['遊「說」','「說」話','學「說」','小「說」'],'讀 ㄕㄨㄟˋ，勸說別人。','w4'],
+['R','理解','「無乃不可乎」是哪一種語氣？',['委婉：恐怕不可以吧','肯定：絕對可以','命令：不准你這樣做','讚嘆：實在太好了'],'「無乃……乎」＝恐怕……吧，說得比較客氣。'],
+['R','理解','哪一篇和它的道理配對「錯誤」？',['李白被騙了：騙人一定會害死自己','渡河的商人：人不可以沒有信用','沒事多寫文章：熟練要靠常常練習','去除疾病：預防比治療重要'],'〈李白被騙了〉寫的是汪倫的幽默好客和李白的豪爽。'],
+['R','理解','學校走廊常有人滑倒。依照王國維的想法，哪一個做法是「治本」？',['找出漏水的地方並修好','多準備幾盒 OK 繃','請護理師站在走廊','提醒跌倒的人去休息'],'先「審疾之所由起」，從原因解決。'],
+// Y
+['Y','理解','哪一組「全部」都是利用諧音的吉祥物？',['魚、花瓶、蝙蝠','桃子、松樹、鶴','魚、松樹、花瓶','鶴、鹿、桃子'],'魚＝餘、瓶＝平、蝠＝福。桃、松、鶴象徵長壽，不是諧音。','w6'],
+['Y','理解','「喜鵲停在梅花枝頭」的圖，祝福語最可能是？',['喜上眉梢','早生貴子','三羊開泰','金玉滿堂'],'喜鵲＝喜，梅＝眉，在樹梢上＝上眉梢。'],
+['Y','理解','「一隻猴子騎在馬上」的圖，祝福語最可能是？',['馬上封侯','一馬當先','龍馬精神','走馬看花'],'猴＝侯，騎在馬上＝馬上。祝人很快升官。'],
+['Y','理解','「一隻蝙蝠和一頭鹿」的圖，祝福語最可能是？',['福祿雙全','五福臨門','三陽開泰','馬到成功'],'蝠＝福，鹿＝祿。'],
+['Y','理解','阿嬤說拜拜不能只放香蕉、李子、梨子三樣一起，因為臺語諧音像「招你來」。這和哪一項的道理相同？',['結婚不送梨子','過年貼紅色春聯','中秋節吃月餅','生病多喝水'],'都是因為諧音產生的禁忌：梨＝離。'],
+// T
+['T','理解','1894 年是甲午年。哪一年也是甲午年？',['2014 年','1994 年','2004 年','1984 年'],'每 60 年循環一次：1894→1954→2014。','w2'],
+['T','理解','「年方二九」是幾歲？（填數字）',{a:['18','十八']},'2×9＝18，和「二八年華」算法相同。','w1'],
+['T','理解','爺爺「八旬晉三」，是幾歲？（填數字）',{a:['83','八十三']},'八旬 80，再加 3。','w5'],
+['T','理解','爸爸說：「我而立之年生你，現在已經耳順了。」孩子現在多大？',['而立之年','弱冠之年','不惑之年','知天命之年'],'60－30＝30 歲，就是而立。','w1'],
+['T','理解','爺爺古稀，爸爸不惑，孫子志學，三人年齡加起來是多少？（填數字）',{a:['125','一百二十五']},'70＋40＋15＝125。','w1'],
+['T','理解','哪一句的年齡說法合理？',['姐姐今年及笄，剛滿十五歲','弟弟今年弱冠，要上小學了','奶奶已到期頤，今年七十歲','媽媽正值荳蔻年華，今年四十歲'],'弱冠 20、期頤 100、荳蔻 13～14。','w1'],
+['T','理解','古裝劇中，侍衛說：「亥時剛過，刺客就出現了。」刺客大約幾點出現？',['半夜 11 點多','晚上 9 點多','晚上 7 點多','凌晨 1 點多'],'亥時是 21～23 點，「剛過」就是 23 點之後，已經是子時。','w2'],
+['T','理解','哪一組時間「由長到短」排列正確？',['一甲子→一世→兼旬→一旬','一世→一甲子→一旬→兼旬','一甲子→兼旬→一世→一旬','兼旬→一旬→一甲子→一世'],'60 年→30 年→20 天→10 天。題目要的是由長到短，別看反了。','w5'],
+];
+// ===== 進階閱讀（課外古文與長文） =====
+const ARD=[
+['L7','兩首寫孩子的詩','【甲】籬落疏疏一徑深，樹頭花落未成陰。\n兒童急走追黃蝶，飛入菜花無處尋。\n（楊萬里〈宿新市徐公店〉）\n\n【乙】牧童騎黃牛，歌聲振林樾。\n意欲捕鳴蟬，忽然閉口立。\n（袁枚〈所見〉）\n\n※走：跑。林樾：林間樹蔭。',[
+['甲詩中，孩子為什麼找不到蝴蝶？',['黃蝶和黃色菜花混在一起','蝴蝶飛到樹上了','天色太暗','孩子跑太慢跌倒了'],'菜花是黃的，蝴蝶也是黃的。'],
+['乙詩的牧童為什麼忽然閉口？',['怕嚇跑蟬','忘記歌詞','被大人責罵','看見一條蛇'],'前一句說「意欲捕鳴蟬」。'],
+['甲、乙兩詩和〈兒時記趣〉共同表現了什麼？',['孩子對小生物的好奇和專注','孩子讀書很辛苦','農村生活很貧窮','對家鄉的思念'],'追蝶、捕蟬、觀蚊，都是孩子的天真樂趣。'],
+['〈兒時記趣〉和甲、乙兩詩最大的不同是？',['沈復加入了想像，把小東西變成另一個世界','沈復沒有寫到動物','沈復寫的是大人的生活','沈復用了每句七個字的形式'],'兩首詩寫看到的動作，沈復則把蚊子想成鶴、草想成樹林。']]],
+['L8','管寧割席','管寧、華歆共園中鋤菜，見地有片金，管揮鋤與瓦石不異，華捉而擲去之。又嘗同席讀書，有乘軒冕過門者，寧讀如故，歆廢書出看。寧割席分坐曰：「子非吾友也。」\n（《世說新語》）\n\n※捉：撿起來。軒冕：指達官貴人的車子和禮帽。席：坐墊。',[
+['看見地上的金子，管寧的反應是？',['把它看作瓦片石頭一樣，繼續鋤地','撿起來再丟掉','撿起來交給華歆','停下來仔細看'],'「與瓦石不異」。撿起來又丟掉的是華歆。'],
+['「廢書出看」的「廢」是什麼意思？',['放下','丟棄毀壞','沒有用','取消'],'放下書本跑出去看熱鬧。'],
+['管寧為什麼不再把華歆當朋友？',['華歆心裡羨慕財富和地位，和自己志向不同','華歆偷了金子','華歆不會鋤菜','華歆弄壞了坐墊'],'兩件事都顯示華歆心動了。'],
+['管寧選朋友的標準，和〈朋友相交〉哪個觀點最接近？',['重視人的本質','點頭之交也很好','朋友越多越好','要在學生時代認識'],'課文說「問題在人的本質」。']]],
+['L9','賣油翁','陳康肅公堯咨善射，當世無雙，公亦以此自矜。嘗射於家圃，有賣油翁釋擔而立，睨之，久而不去。見其發矢十中八九，但微頷之。康肅問曰：「汝亦知射乎？吾射不亦精乎？」翁曰：「無他，但手熟爾。」康肅忿然曰：「爾安敢輕吾射！」翁曰：「以我酌油知之。」乃取一葫蘆置於地，以錢覆其口，徐以杓酌油瀝之，自錢孔入，而錢不濕。因曰：「我亦無他，惟手熟爾。」\n（歐陽脩〈賣油翁〉）\n\n※自矜：自誇。睨：斜著眼睛看。頷：點頭。瀝：往下滴。',[
+['賣油翁認為射箭準和倒油準，原因都是？',['練習久了，手法熟練','天生有才能','工具比別人好','運氣很好'],'「無他，但手熟爾」。'],
+['陳堯咨為什麼生氣？',['覺得老翁看輕他的箭術','老翁把油滴在他身上','老翁搶走他的弓','老翁不肯賣油'],'「爾安敢輕吾射」：你怎麼敢看輕我的箭術。'],
+['「徐以杓酌油瀝之」的「徐」，和哪一句的「徐」相同？',['「徐」噴以煙','「徐」先生來訪','「徐」州城外','姓「徐」的同學'],'都是「慢慢地」。'],
+['哪一篇的道理和本文「最不相關」？',['朋友相交','音樂家與職籃巨星','沒事多寫文章','勤能補拙的故事'],'其他三個都在談熟能生巧、反覆練習。']]],
+['L10','修手錶的人','巷口的鐘錶行，老闆是個不太說話的老先生。那天，一個男人拿來一支女用手錶，錶面裂了，指針停在三點十二分。\n\n「換個新的機芯，就能走了。」老先生說。\n\n「不用讓它走。」男人停了一下，「只要把玻璃換好就行。」\n\n老先生抬頭看他一眼，沒有再問。他換上新玻璃，把錶擦得發亮，指針一格也沒動。男人付錢時，他搖搖頭，指著牆角一座停在九點零五分的老掛鐘。\n\n「那座也不賣，也不修。」他說，「二十年了。」',[
+['男人不想讓手錶走動，最可能的原因是？',['那個時間對他有特別的意義','修機芯太貴','他趕時間','他想把錶賣掉'],'停下的時刻可能就是失去手錶主人的時刻。'],
+['從結尾可以推論老先生怎麼樣？',['也經歷過類似的失去','不會修那座掛鐘','店裡生意很差','想把掛鐘送給男人'],'他也讓鐘停著二十年，所以懂男人的心情。'],
+['老先生不收錢，和〈玫瑰淚〉主角把錢混進男孩的錢裡，共同點是？',['用行動表達同情，不多說破','都想得到感謝','都因為對方太窮','都是為了做生意'],'兩人都體貼對方的感受。'],
+['這篇文章主要用什麼方式表現情感？',['用物品和少量對話，讓讀者自己體會','直接說出人物有多難過','用很多形容詞誇大悲傷','引用名人的話'],'停住的錶和鐘代表思念，作者沒有直接寫「傷心」。']]],
+['S3','兩個和尚','蜀之鄙有二僧，其一貧，其一富。貧者語於富者曰：「吾欲之南海，何如？」富者曰：「子何恃而往？」曰：「吾一瓶一缽足矣。」富者曰：「吾數年來欲買舟而下，猶未能也。子何恃而往？」越明年，貧者自南海還，以告富者，富者有慚色。\n（彭端淑〈為學一首示子姪〉）\n\n※鄙：邊境。恃：依靠、憑藉。越明年：到了第二年。',[
+['富和尚一直沒有去南海，真正的原因是？',['只有想法，沒有行動','沒有錢','身體生病','找不到南海'],'他比窮和尚有錢，卻「數年來」只是想。'],
+['「吾欲之南海」的「之」是什麼意思？',['往','的','他','這件事'],'後面接地名，是「往、到」。'],
+['窮和尚帶了什麼出發？',['一個瓶子和一個缽','一艘船','很多錢','富和尚的行李'],'「一瓶一缽足矣」，表示條件很簡單。'],
+['萊恩的故事和這篇文章，共同說明什麼道理？',['願意行動，就有機會完成目標','有錢才能做大事','旅行可以增廣見聞','做事要先存夠錢'],'萊恩六歲、窮和尚沒錢，都靠行動做到。']]],
+['D1','曾子殺彘（原典）','曾子之妻之市，其子隨之而泣。其母曰：「女還，顧反為女殺彘。」妻適市來，曾子欲捕彘殺之。妻止之曰：「特與嬰兒戲耳。」曾子曰：「嬰兒非與戲也。嬰兒非有知也，待父母而學者也，聽父母之教。今子欺之，是教子欺也。母欺子，子而不信其母，非所以成教也。」遂烹彘也。\n（《韓非子》）\n\n※女：通「汝」，你。特：只是。嬰兒：這裡指小孩。',[
+['「曾子之妻之市」的兩個「之」，意思依序是？',['的、往','往、的','的、的','他、往'],'曾子「的」妻子「到」市場去。'],
+['「妻止之」的「之」指誰？',['曾子','孩子','豬','市場'],'妻子阻止曾子殺豬。'],
+['曾子認為欺騙孩子，會有什麼後果？',['孩子學會騙人，也不再相信母親','孩子會一直哭','豬會跑掉','妻子會生氣'],'「是教子欺也」、「子而不信其母」。'],
+['妻子說「特與嬰兒戲耳」，意思是？',['只是跟小孩開玩笑罷了','特別喜歡和小孩玩','要和小孩一起看戲','小孩特別愛哭'],'特＝只是，戲＝開玩笑，耳＝罷了。']]],
+['D1','季札掛劍（原典）','季札之初使，北過徐君。徐君好季札劍，口弗敢言。季札心知之，為使上國，未獻。還至徐，徐君已死，於是乃解其寶劍，繫之徐君冢樹而去。從者曰：「徐君已死，尚誰予乎？」季子曰：「不然。始吾心已許之，豈以死倍吾心哉！」\n（《史記》）\n\n※弗：不。冢：墳墓。倍：通「背」，違背。',[
+['季札一開始為什麼沒有把劍送出去？',['他要出使，還需要佩劍','他捨不得','徐君說不要','劍壞掉了'],'「為使上國，未獻」。'],
+['「尚誰予乎」的意思是？',['還要送給誰呢','還有誰比你好呢','誰還要買呢','是誰給你的呢'],'予＝給。正常語序是「尚予誰乎」。'],
+['季札守住的是哪一種承諾？',['沒說出口、只在心裡答應的','寫在契約上的','當面大聲答應的','別人替他答應的'],'「吾心已許之」，所以更難得。'],
+['「豈以死倍吾心哉」是哪一種句子？',['用反問表示絕不會','真的在問問題','命令別人','感嘆風景'],'意思是：怎麼可以因為他死了就違背我的心意！']]],
+['D2','范蠡的信','范蠡遂去，自齊遺大夫種書曰：「蜚鳥盡，良弓藏；狡兔死，走狗烹。越王為人長頸鳥喙，可與共患難，不可與共樂。子何不去？」種見書，稱病不朝。人或讒種且作亂，越王乃賜種劍……種遂自殺。\n（《史記》）\n\n※遺：音 ㄨㄟˋ，給。大夫種：文種。蜚：通「飛」。讒：說人壞話。',[
+['范蠡寫信的目的是？',['勸文種離開越王','請文種借錢','邀文種去打獵','向文種道歉'],'「子何不去？」＝你為什麼不離開？'],
+['「走狗」在這裡指什麼？',['會跑的獵狗','替壞人做事的人','走路的狗','流浪狗'],'走＝跑。古今意思不同，現在才用來罵人。'],
+['范蠡認為越王是怎樣的人？',['可以一起吃苦，不能一起享樂','可以一起享樂，不能一起吃苦','喜歡養鳥和狗','對功臣非常大方'],'「可與共患難，不可與共樂」。'],
+['「人或讒種且作亂」的「且」是什麼意思？',['將要','而且','暫且','尚且'],'有人說壞話，說文種「將要」作亂。和「國且危亡」相同。']]],
+['D3','嗟來之食（原典）','齊大饑。黔敖為食於路，以待餓者而食之。有餓者蒙袂輯屨，貿貿然來。黔敖左奉食，右執飲，曰：「嗟！來食！」揚其目而視之，曰：「予唯不食嗟來之食，以至於斯也！」從而謝焉，終不食而死。曾子聞之曰：「微與！其嗟也可去，其謝也可食。」\n（《禮記》）\n\n※蒙袂輯屨：用袖子遮臉，拖著鞋子。謝：道歉。微與：不應該這樣吧。',[
+['「揚其目而視之」的人是誰？',['飢餓的人','黔敖','曾子','作者'],'他抬起眼睛瞪著黔敖，回答了下面那句話。'],
+['「從而謝焉」的「謝」是什麼意思？',['道歉','感謝','凋謝','拒絕'],'黔敖跟上去道歉。古今意思不同。'],
+['曾子對這件事的看法是？',['對方無禮可以走開，道歉了就可以吃','無論如何都不可以吃','黔敖完全沒有錯','餓的時候什麼都要吃'],'「其嗟也可去，其謝也可食」。曾子覺得不必堅持到餓死。'],
+['飢餓的人拒絕食物，是因為重視什麼？',['尊嚴','食物的味道','健康','友情'],'寧可餓死也不接受侮辱人的施捨。']]],
+['R','贈汪倫','李白乘舟將欲行，忽聞岸上踏歌聲。\n桃花潭水深千尺，不及汪倫送我情。\n（李白〈贈汪倫〉）\n\n※踏歌：手拉手，一邊用腳打拍子一邊唱歌。',[
+['詩中的「我」是誰？',['李白','汪倫','岸上的人','船夫'],'汪倫送「我」，所以我是李白。'],
+['「桃花潭水深千尺，不及汪倫送我情」用了哪些手法？',['誇飾和比較','設問和對偶','頂真和擬人','倒敘和伏筆'],'水深千尺是誇飾，再用水深和情深相比。'],
+['這首詩和〈黃鶴樓送孟浩然之廣陵〉的不同是？',['這首詩中，離開的人是李白','這首詩中，李白是送行的人','這首詩沒有寫到水','這首詩是寫戰爭'],'一個是李白被送，一個是李白送人。'],
+['讀過〈李白被騙了〉後，可以知道詩中「桃花潭」其實是？',['潭水的名字','開滿桃花的地方','酒店的名字','汪倫的家'],'「桃花者，潭水名也」。']]],
+['R','扁鵲三兄弟','魏文侯曰：「子昆弟三人，其孰最善為醫？」扁鵲曰：「長兄最善，中兄次之，扁鵲最為下。」魏文侯曰：「可得聞邪？」扁鵲曰：「長兄於病視神，未有形而除之，故名不出於家。中兄治病，其在毫毛，故名不出於閭。若扁鵲者，鑱血脈，投毒藥，副肌膚，閒而名出聞於諸侯。」\n（《鶡冠子》）\n\n※昆弟：兄弟。孰：誰。閭：鄉里。鑱：用針刺。毒藥：藥性強的藥。',[
+['扁鵲說誰的醫術最好？',['大哥','二哥','他自己','魏文侯'],'「長兄最善」。'],
+['大哥的名聲為什麼只有家人知道？',['病還沒出現就先除掉，別人看不出他的本領','他不喜歡替人看病','他治不好病','他住得太遠'],'「未有形而除之」。'],
+['「其在毫毛」表示二哥在什麼時候治病？',['病剛開始、還很輕微時','病人頭髮掉光時','病很嚴重時','病人去世後'],'毫毛＝極細微，和「明察秋毫」的毫相同。'],
+['哪一句最符合這篇和〈去除疾病〉的共同看法？',['預防勝於治療','良藥苦口','久病成良醫','病急亂投醫'],'最高明的是不讓病發生。']]],
+['Y','外婆的剪紙','外婆剪了四張窗花，貼在不同的地方。\n\n新房門口：一對鴛鴦，旁邊有蓮花和蓮蓬。\n爺爺房間：一隻鶴站在松樹下。\n弟弟書桌前：一條鯉魚跳過大門。\n廚房：一條大魚，旁邊堆滿元寶。\n\n妹妹問：「我也想要一張，可以剪老虎嗎？」外婆想了想，剪了一隻大象，背上放了一個花瓶。「妳常生病，」她說，「這張最適合妳。」',[
+['弟弟書桌前的窗花，外婆希望弟弟怎麼樣？',['考試順利，出人頭地','長命百歲','賺很多錢','早點結婚'],'鯉魚躍龍門，比喻考試中第。'],
+['外婆給妹妹的窗花，祝福的重點是？',['平安','富有','聰明','美麗'],'象＋瓶＝太平有象，妹妹常生病，所以祝她平安。'],
+['四張窗花中，哪一張主要用「諧音」表達祝福？',['廚房的大魚','爺爺房間的松鶴','弟弟桌前的鯉魚跳門','新房門口的鴛鴦'],'魚＝餘，年年有餘。松鶴、鴛鴦是象徵；跳龍門是用故事來比喻。'],
+['爺爺房間的窗花，若要配一句話，哪個最合適？',['松鶴延年','早生貴子','連年有餘','一馬當先'],'祝長輩健康長壽。']]],
+['T','壽宴上的猜謎','曾祖父的壽宴上，主持人請大家猜四位長輩的年齡：\n\n甲　「我剛過花甲，再加一個始齔的孫子（以 8 歲計）。」\n乙　「我比古稀多一旬。」\n丙　「把兩個不惑疊起來，再添一個半百的十分之一。」\n曾祖父　「我還差兩年就到米壽。」\n\n※剛過花甲：以 60 歲計。',[
+['甲的謎底是幾？',['68','60','78','52'],'60＋8＝68。'],
+['乙是幾歲？',['80','71','77','90'],'年齡的一旬是十年，70＋10＝80。'],
+['丙是幾歲？',['85','90','45','130'],'40×2＋50÷10＝80＋5＝85。'],
+['誰的數字最大？',['曾祖父','甲','乙','丙'],'米壽 88，差兩年是 86。大小順序：86＞85＞80＞68。']]],
+];
 // ===== 科目設定：之後加入新科目，把題目放進對應科目即可 =====
 const SUBJ={
  zh:{n:'國語',d:'一上第三次定期評量',u:{L7:'L7 兒時記趣',L8:'L8 朋友相交',L9:'L9 音樂家與職籃巨星',L10:'L10 玫瑰淚',S3:'自學三 行動的水滴',D1:'典故 人際互動一',D2:'典故 人際互動二',D3:'典故 交際往來',R:'文言閱讀 11～15',Y:'吉祥語',T:'時間・年齡'},t:['字詞','理解','閱讀']},
@@ -690,7 +829,9 @@ QS.forEach(([u,q,o,e,wk])=>add({u,t:'理解',q,...(o.a?{a:o.a}:{o}),e,wk}));
 const mean=w=>(VOCAB.find(v=>v[1]===w)||[])[2];
 SC.forEach(([u,q,c,o])=>add({u,t:'理解',q:'選出最適合填入的語詞：\n'+q,o:[c,...o],e:`${c}：${mean(c)}`,wk:'w3'}));
 RD.forEach(([u,title,text,qs])=>{const p='p'+hash(u+title);PASS[p]={title,text,u,s:'zh',ids:[]};qs.forEach(([q,o,e])=>{add({u,t:'閱讀',p,q,o,e},title+q);PASS[p].ids.push('zh-'+hash(title+q))})});
-const getQ=id=>{if(Q[id])return Q[id];const[,k,seed]=id.split(':');const g=GENS[k];return g?{id,s:'zh',u:g.u,t:g.t,wk:g.wk,...g.f(rng(+seed))}:null};
+ADV.forEach(([u,t,q,o,e,wk])=>add({u,t,lv:2,q,...(o.a?{a:o.a}:{o}),e,wk},'adv'+u+q+(o.a||o)[0]));
+ARD.forEach(([u,title,text,qs])=>{const p='p'+hash('adv'+u+title);PASS[p]={title,text,u,s:'zh',lv:2,ids:[]};qs.forEach(([q,o,e])=>{add({u,t:'閱讀',lv:2,p,q,o,e},'adv'+title+q);PASS[p].ids.push('zh-'+hash('adv'+title+q))})});
+const getQ=id=>{if(Q[id])return Q[id];const[,k,seed]=id.split(':');const g=GENS[k];return g?{id,s:'zh',u:g.u,t:g.t,lv:g.lv,wk:g.wk,...g.f(rng(+seed))}:null};
 const ansOf=q=>q.a?q.a[0]:q.c||q.o[0];
 // ===== 紀錄（存在這台裝置的瀏覽器） =====
 const KEY='g7aaron.v1';let S={stat:{},wrong:{},hist:[],cur:null},saveOk=true;
@@ -710,6 +851,18 @@ const loginHtml=()=>`<form class="paper" id="login" style="max-width:420px;margi
 document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const u=$('#lu').value,p=$('#lp').value;
  let ok=false;try{ok=await loginHash(u,p)===AHASH;loginMsg=ok?'':'帳號或密碼不對，再試一次。'}catch(x){loginMsg='請用 https 開頭的網址打開這個網頁再登入。'}
  if(ok){authed=true;try{localStorage.setItem(AKEY,AHASH)}catch(x){}render();sync()}else{render();$('#lu').value=u;$('#lp').focus()}});
+
+// ===== 管理密碼（匯入備份、清除紀錄前要輸入；只存雜湊值） =====
+const PHASH='87a5639c44fa0bb8334e523d0ad087bddc355d56398e3aa95c417f3a54f61bbf';let adm=null,admMsg='',admBusy=false; // adm：{k:'import'|'clear',ok:是否已通過}
+const admCheck=async p=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('g7aaron-admin-v1'),iterations:600000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===PHASH};
+const admHtml=()=>!adm?'':adm.ok?(adm.k==='import'?`<div class="note"><p>密碼正確。備份會跟現有紀錄合併${SY?'，並同步到其他裝置':''}。</p><div class="row"><button class="btn main" data-act="import2">選擇備份檔</button><button class="btn" data-act="admno">取消</button></div></div>`
+ :`<div class="note"><p>密碼正確。${SY?'<b>所有同步裝置和雲端</b>':'這台裝置'}的錯題和成績都會清除，不能復原。</p><div class="row"><button class="btn warn" data-act="clear2">確定全部清除</button><button class="btn" data-act="admno">取消</button></div></div>`)
+ :`<form class="note" id="admf"><label for="apw">${adm.k==='import'?'匯入備份':'清除全部紀錄'}需要管理密碼</label><input class="fill" style="display:block" id="apw" type="password" autocomplete="off" required>${admMsg?`<p role="alert" style="color:var(--red)">${admMsg}</p>`:''}<div class="row"><button class="btn main" type="submit">確認</button><button class="btn" type="button" data-act="admno">取消</button></div></form>`;
+document.addEventListener('submit',async e=>{if(e.target.id!=='admf')return;e.preventDefault();if(admBusy||!adm)return;admBusy=true;const me=adm,p=$('#apw').value;let ok=false;
+ try{ok=await admCheck(p);admMsg=ok?'':'密碼不對，再試一次。'}catch(x){admMsg='請用 https 開頭的網址打開這個網頁再試。'}
+ admBusy=false;if(adm!==me)return;me.ok=ok;render(false);if(!ok)$('#apw').focus()});
+const admOpen=k=>{adm={k,ok:false};admMsg='';msg='';render(false);$('#apw').focus()};
 
 // ===== 跨裝置同步（Firebase Realtime Database REST，不需要 SDK） =====
 const SKEY='g7aaron.sync';let SY=null,syMsg='',syBusy=false,syAgain=false;
@@ -734,7 +887,7 @@ function merge(a,b){
  o.hist=Object.values(h).sort((x,y)=>y.ts-x.ts).slice(0,300);return o}
 const sorted=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):Array.isArray(v)?v.map(sorted):v;
 const pack=s=>JSON.stringify(sorted(merge(s,{})));
-const redraw=()=>{const v=(location.hash.slice(1)||'home').split('-')[0];if(['home','wrong','log'].includes(v)&&document.activeElement.id!=='syurl')render(false)};
+const redraw=()=>{const v=(location.hash.slice(1)||'home').split('-')[0];if(['home','wrong','log'].includes(v)&&!['syurl','apw'].includes(document.activeElement.id))render(false)};
 async function sync(){
  if(!SY||!authed)return;if(syBusy){syAgain=true;return}
  syBusy=true;const me=SY,url=`https://${me.host}/r/${me.code}.json`;
@@ -771,16 +924,20 @@ const gid=k=>'g:'+k+':'+Math.floor(Math.random()*1e9);
 // 各單元輪流取題，避免集中在題目多的單元
 function take(pool,n,seenW,got=[]){const by={};pool.map(q=>[q,rank(q.id)]).sort((a,b)=>a[1]-b[1]).forEach(([q])=>(by[q.u]=by[q.u]||[]).push(q));
  const L=shuf(Object.values(by));for(let more=true;got.length<n&&more;){more=false;for(const l of L){while(l.length&&l[0].w&&seenW.has(l[0].w))l.shift();const q=l.shift();if(!q)continue;more=true;if(q.w)seenW.add(q.w);got.push(q.id);if(got.length>=n)break}}return got}
-function compose(s,us,ts,n){
- const out=[],W={字詞:.4,理解:.4,閱讀:.2},sum=ts.reduce((a,t)=>a+W[t],0),all=Object.values(Q).filter(q=>q.s===s&&us.includes(q.u)&&ts.includes(q.t));
+// lv：0 混合（約三成進階）、1 基礎、2 進階
+function compose(s,us,ts,n,lv=0){
+ const okLv=q=>!lv||(q.lv||1)===lv;
+ const out=[],W={字詞:.4,理解:.4,閱讀:.2},sum=ts.reduce((a,t)=>a+W[t],0),all=Object.values(Q).filter(q=>q.s===s&&us.includes(q.u)&&ts.includes(q.t)&&okLv(q));
  if(ts.includes('閱讀')){let want=ts.length===1?n:Math.max(4,Math.round(n*W.閱讀/sum));
-  const ps=Object.values(PASS).filter(p=>us.includes(p.u)).map(p=>[p,p.ids.reduce((a,i)=>a+rank(i),0)]).sort((a,b)=>a[1]-b[1]);
+  const ps=Object.values(PASS).filter(p=>us.includes(p.u)&&okLv(p)).map(p=>[p,p.ids.reduce((a,i)=>a+rank(i),0)]).sort((a,b)=>a[1]-b[1]);
   for(const[p]of ps){if(want<=0||(want<3&&out.length&&ts.length>1))break;const k=p.ids.slice(0,Math.min(want,p.ids.length));out.push(...k);want-=k.length}}
  const rest=ts.filter(t=>t!=='閱讀'),seen=new Set(),res=[];let left=n-out.length;
  rest.forEach((t,i)=>{const need=i===rest.length-1?left:Math.round(left/(rest.length-i));left-=need;const got=[];
-  if(t==='理解'&&us.includes('T')){const ks=shuf(Object.keys(GENS)),m=Math.min(6,Math.ceil(need/us.length*.5)),sq=new Set();for(let k=0;got.length<m&&k<40;k++){const id=gid(ks[k%ks.length]),q=getQ(id);if(!sq.has(q.q+(q.k||''))){sq.add(q.q+(q.k||''));got.push(id)}}}
-  take(all.filter(q=>q.t===t),need,seen,got);res.push(...shuf(got))});
+  if(t==='理解'&&us.includes('T')){const ks=shuf(Object.keys(GENS).filter(k=>okLv(GENS[k]))),m=Math.min(6,Math.ceil(need/us.length*.5)),sq=new Set();for(let k=0;got.length<m&&k<40;k++){const id=gid(ks[k%ks.length]),q=getQ(id);if(!sq.has(q.q+(q.k||''))){sq.add(q.q+(q.k||''));got.push(id)}}}
+  if(!lv&&t==='理解')take(all.filter(q=>q.t===t&&q.lv),Math.min(need,got.length+Math.round(need*.45)),seen,got);
+  take(all.filter(q=>q.t===t&&!got.includes(q.id)),need,seen,got);res.push(...shuf(got))});
  if(res.length+out.length<n)res.push(...take(all.filter(q=>q.t!=='閱讀'&&!res.includes(q.id)),n-res.length-out.length,new Set()));
+ if(ts.includes('閱讀'))for(const p of shuf(Object.values(PASS).filter(p=>us.includes(p.u)&&okLv(p)))){if(res.length+out.length>=n)break;out.push(...p.ids.filter(i=>!out.includes(i)).slice(0,n-res.length-out.length))}
  return[...res,...out]}
 function start(ids,title){
  ids=[...new Set(ids)].filter(getQ);if(!ids.length)return;
@@ -788,6 +945,7 @@ function start(ids,title){
  S.cur={title,s:'zh',ts:Date.now(),done:false,items:g.flat().map(id=>{const q=getQ(id);return q.a?{id,v:''}:{id,o:shuf(q.mk?q.mk():q.o),c:ansOf(q),v:null}})};
  save();go('exam')}
 function practice(k){
+ if(k.startsWith('adv-')){const u=k.slice(4);const ids=Object.values(Q).filter(q=>q.lv&&q.u===u).map(q=>q.id);if(u==='T')['age3','span','age3','span'].forEach(g=>ids.push(gid(g)));return start(shuf(ids),SUBJ.zh.u[u]+'　進階')}
  const W=WEAK.find(x=>x.id===k);let ids=[];
  if(W){const gs=Object.keys(GENS).filter(g=>GENS[g].wk===k),sq=new Set(),base=Object.values(Q).filter(q=>q.wk===k),ng=gs.length?Math.max(5,10-base.length):0;
   for(let i=0;ids.length<ng&&i<60;i++){const id=gid(gs[i%gs.length]),q=getQ(id);if(!sq.has(q.q+(q.k||''))){sq.add(q.q+(q.k||''));ids.push(id)}}
@@ -814,24 +972,25 @@ const qh=s=>esc(s).replace(/【(.+?)】/g,'<u>$1</u>');
 const key=s=>esc(s).replace(/\{(.+?)\}/g,'<b class="key">$1</b>');
 const go=v=>{if(location.hash==='#'+v)render();else location.hash=v};
 const date=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
-let cover='',dr=null,onlyWrong=false,askSubmit=false,cfg={u:null,t:null,n:20},msg='',wf='',jump='';
+let cover='',dr=null,onlyWrong=false,askSubmit=false,cfg={u:null,t:null,n:20,lv:0},msg='',wf='',jump='';
 const cmpHtml=c=>`<div class="tw"><table class="cmp"><tr>${c[2].map(h=>`<th>${h}</th>`).join('')}</tr>${c[3].map(x=>`<tr>${x.map(y=>`<td>${key(y)}</td>`).join('')}</tr>`).join('')}</table></div><p class="tip" style="padding-left:14px;margin-top:10px">${key(c[4])}</p>`;
 const coverBar=(a,b)=>`<div class="row">${[['','全部顯示'],['hzh','遮住'+b],['hen','遮住'+a]].map(([x,y])=>`<label class="chip"><input type="radio" name="cover" value="${x}" ${cover===x?'checked':''}><span>${y}</span></label>`).join('')}</div>`;
 const V={
 home(){
  const c=S.cur&&!S.cur.done?S.cur:null;
  return`<h1>今天要練習哪一科？</h1>${c?`<div class="note row"><span>有一份還沒交的考卷：${esc(c.title)}，寫了 ${c.items.filter(answered).length}／${c.items.length} 題</span><button class="btn main" data-go="exam">繼續作答</button></div>`:''}
- <div class="subs">${Object.entries(SUBJ).map(([k,s])=>s.u?`<button class="subj" data-go="set-${k}"><b>${s.n}</b>${s.d}<br><span class="sub">${Object.values(Q).filter(q=>q.s===k).length} 題＋自動變化題<br>錯題 ${wrongIds(k).length} 題</span></button>`:`<button class="subj" disabled><b>${s.n}</b><span class="sub">題庫還沒加入</span></button>`).join('')}</div>`},
+ <div class="subs">${Object.entries(SUBJ).map(([k,s])=>s.u?`<button class="subj" data-go="set-${k}"><b>${s.n}</b>${s.d}<br><span class="sub">${Object.values(Q).filter(q=>q.s===k).length} 題＋自動變化題<br>其中進階 ${Object.values(Q).filter(q=>q.s===k&&q.lv).length} 題<br>錯題 ${wrongIds(k).length} 題</span></button>`:`<button class="subj" disabled><b>${s.n}</b><span class="sub">題庫還沒加入</span></button>`).join('')}</div>`},
 set(k){
  const s=SUBJ[k];if(!s||!s.u)return V.home();
- cfg.u=cfg.u||Object.keys(s.u);cfg.t=cfg.t||[...s.t];const w=wrongIds(k).length,ready=cfg.u.length&&cfg.t.length;
+ cfg.u=cfg.u||Object.keys(s.u);cfg.t=cfg.t||[...s.t];const w=wrongIds(k).length,some=Object.values(Q).some(q=>cfg.u.includes(q.u)&&cfg.t.includes(q.t)&&(!cfg.lv||(q.lv||1)===cfg.lv)),ready=cfg.u.length&&cfg.t.length&&some;
  const chip=(type,name,val,lab,on)=>`<label class="chip"><input type="${type}" name="${name}" value="${val}" ${on?'checked':''}><span>${lab}</span></label>`;
  return`<h1>${s.n}練習卷</h1>
  <h2>範圍</h2><div class="row"><button class="btn" data-act="allu">全選</button><button class="btn" data-act="nou">全不選</button></div><div class="row">${Object.entries(s.u).map(([a,b])=>chip('checkbox','u',a,b,cfg.u.includes(a))).join('')}</div>
  <h2>題型</h2><div class="row">${s.t.map(a=>chip('checkbox','t',a,TN[a],cfg.t.includes(a))).join('')}</div>
+ <h2>難度</h2><div class="row">${[[0,'混合'],[1,'只考基礎'],[2,'只考進階']].map(([a,b])=>chip('radio','lv',a,b,cfg.lv===a)).join('')}</div>
  <h2>題數</h2><div class="row">${[10,20,30,50].map(a=>chip('radio','n',a,a+' 題',cfg.n===a)).join('')}</div>
  <div class="row" style="margin-top:28px"><button class="btn main" data-act="new" data-s="${k}" ${ready?'':'disabled'}>開始考試</button>${w?`<button class="btn" data-go="wrong">練習錯題（${w}）</button>`:''}</div>
- ${ready?'<p class="sub">每次出題都不同，會先出沒做過的和錯過的題目。範圍小時，題數可能比選的少。</p>':'<p class="sub">範圍和題型至少各選一個。</p>'}`},
+ ${ready?'<p class="sub">每次出題都不同，會先出沒做過的和錯過的題目。範圍小時，題數可能比選的少。</p>':cfg.u.length&&cfg.t.length?'<p class="sub">進階題只有「理解」和「閱讀」，請至少選一種。</p>':'<p class="sub">範圍和題型至少各選一個。</p>'}`},
 exam(){
  const c=S.cur;if(!c)return V.home();
  const d=c.done,num='一二三';let si=0,lt='',lp='',h='';
@@ -846,7 +1005,7 @@ exam(){
   else b=`<div class="opts">${it.o.map((o,j)=>{const L='ABCD'[j];
    if(!d)return`<button class="opt ${it.v===o?'sel':''}" aria-pressed="${it.v===o}" data-i="${i}" data-j="${j}"><i>(${L})</i><span>${esc(o)}</span></button>`;
    const g=o===it.c,x=it.v===o&&!g;return`<div class="opt ${g?'good':x?'bad':''}"><i>(${L})</i><span>${esc(o)}</span>${g?'<em>正解</em>':x?'<em>你選的</em>':''}</div>`}).join('')}</div>${d&&!answered(it)?'<div class="ans">沒有作答</div>':''}`;
-  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${qh(q.q)}</div>${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對兩次，已從錯題本移除。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>`:''}</div></div>`});
+  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${q.lv?'<span class="adv">進階</span>':''}${qh(q.q)}</div>${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對兩次，已從錯題本移除。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>`:''}</div></div>`});
  const bad=c.items.filter(i=>!i.r).length;
  return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
  ${d&&bad?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的</span></label><span class="sub">錯題已經自動存進錯題本</span></div>`:''}
@@ -872,7 +1031,7 @@ note(k){
  if(u==='cmp')return head+`<p>長得像、容易搞混的放在一起看。</p><ol class="toc">${COMP.map(c=>`<li><a href="#" data-jump="${c[0]}">${c[1]}</a></li>`).join('')}</ol>${COMP.map(c=>`<section class="n" id="n-${c[0]}"><h3>${c[1]}</h3>${cmpHtml(c)}<div class="row"><button class="btn" data-tp="${c[5]}">練習這一類</button></div></section>`).join('')}`;
  const ns=NOTES.filter(n=>n[0]===u),wr=wrongIds('zh').map(getQ).filter(q=>q.u===u),vw=new Set(wr.map(q=>q.w).filter(Boolean)),ph=PH.filter(p=>p[0]===u);
  const voc=VOCAB.filter(v=>v[0]===u).map(v=>[v[1],v[2],v[4]]).concat(u==='T'?AGE.map(a=>[a[0],a[1]+'（'+a[2]+'）']):[]);
- return head+`<div class="row"><button class="btn main" data-tp="${u}">練習這個單元</button>${wr.length?`<span class="hit" style="color:var(--red)">錯題本有 ${wr.length} 題</span>`:''}</div>
+ return head+`<div class="row"><button class="btn main" data-tp="${u}">練習這個單元</button><button class="btn" data-tp="adv-${u}">考進階題</button>${wr.length?`<span class="hit" style="color:var(--red)">錯題本有 ${wr.length} 題</span>`:''}</div>
  ${ns.map(n=>`<section class="n"><h3>${n[1]}</h3><dl class="dt2">${n[2].map(r=>`<dt>${key(r[0])}</dt><dd>${key(r[1])}</dd>`).join('')}</dl>${n[3].length?`<ul class="tip">${n[3].map(x=>`<li>${key(x)}</li>`).join('')}</ul>`:''}</section>`).join('')}
  ${ph.length?`<h2>讀音要注意</h2><div class="tw"><table><tr><th>語詞</th><th>讀音</th></tr>${ph.map(p=>`<tr><td>${esc(p[1]).replace(/【(.)】/,'<b class="key" style="color:var(--red)">$1</b>')}</td><td>${p[2]}</td></tr>`).join('')}</table></div>`:''}
  ${TEXTS[u]?`<h2>${u==='L8'?'詩句':'原文'}和白話</h2>${coverBar('原文','白話')}<p class="sub">遮住白話，自己翻翻看；點格子看答案。</p><div class="tw"><table class="vt ${cover}"><tr><th>原文</th><th>白話</th></tr>${TEXTS[u].map(t=>`<tr><td><span class="cv en orig">${esc(t[0])}</span></td><td><span class="cv zh">${esc(t[1])}</span></td></tr>`).join('')}</table></div>`:''}
@@ -890,7 +1049,7 @@ log(){
  return`<h1>成績紀錄</h1>${S.hist.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${S.hist.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
  ${syHtml()}
  <h2>備份</h2><p>把紀錄存成檔案。匯入時會跟這台現有的紀錄合併。</p>
- <div class="row"><button class="btn" data-act="export">下載備份</button><button class="btn" data-act="import">匯入備份</button><button class="btn warn" data-act="${msg==='clear'?'clear2':'clear'}">${msg==='clear'?(SY?'所有同步裝置都會清除，再按一次':'確定全部清除？再按一次'):'清除全部紀錄'}</button></div>${msg&&msg!=='clear'?`<p class="note" role="status">${esc(msg)}</p>`:''}<h2>登出</h2><p>登出後紀錄還在，重新登入就看得到。</p><div class="row"><button class="btn" data-act="logout">登出這台裝置</button></div><input type="file" id="imp" accept=".json,application/json" hidden>`}};
+ <div class="row"><button class="btn" data-act="export">下載備份</button><button class="btn" data-act="import">匯入備份</button><button class="btn warn" data-act="clear">清除全部紀錄</button></div>${admHtml()}${msg?`<p class="note" role="status">${esc(msg)}</p>`:''}<h2>登出</h2><p>登出後紀錄還在，重新登入就看得到。</p><div class="row"><button class="btn" data-act="logout">登出這台裝置</button></div><input type="file" id="imp" accept=".json,application/json" hidden>`}};
 function foot(v){
  const c=S.cur;let h='';
  if(v==='exam'&&c){if(!c.done){const a=c.items.filter(answered).length,l=c.items.length-a;
@@ -903,11 +1062,11 @@ function render(top=true){
  $('#m').innerHTML=v==='join'?joinHtml():(V[v]||V.home)(k);foot(v);
  document.querySelectorAll('[data-v]').forEach(a=>{const on=a.dataset.v===v||(a.dataset.v==='home'&&v==='set')||(a.dataset.v==='weak'&&v==='drill');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  if(top)scrollTo(0,0);if(v==='note'&&jump){$('#n-'+jump).scrollIntoView();jump=''}}
-addEventListener('hashchange',()=>{askSubmit=false;msg='';onlyWrong=false;render()});
+addEventListener('hashchange',()=>{askSubmit=false;msg='';adm=null;admMsg='';onlyWrong=false;render()});
 const ACT={...SYACT,
  logout(){authed=false;loginMsg='';try{localStorage.removeItem(AKEY)}catch(e){}go('home')},
  drnext(){const q=dr.cur.q;let n;do n=DR[dr.k]();while(n.q===q);Object.assign(dr,{cur:n,i:0,bad:false,pick:[]});render()},
- new(b){const s=b.dataset.s;start(compose(s,cfg.u,cfg.t,cfg.n),`${SUBJ[s].n}練習卷　${cfg.u.length===Object.keys(SUBJ[s].u).length?'全範圍':cfg.u.length>3?cfg.u.length+' 個單元':cfg.u.map(x=>SUBJ[s].u[x]).join('、')}`)},
+ new(b){const s=b.dataset.s;start(compose(s,cfg.u,cfg.t,cfg.n,cfg.lv),`${SUBJ[s].n}${cfg.lv===2?'進階':cfg.lv===1?'基礎':''}練習卷　${cfg.u.length===Object.keys(SUBJ[s].u).length?'全範圍':cfg.u.length>3?cfg.u.length+' 個單元':cfg.u.map(x=>SUBJ[s].u[x]).join('、')}`)},
  allu(){cfg.u=Object.keys(SUBJ.zh.u);render(false)},nou(){cfg.u=[];render(false)},
  submit(){const l=S.cur.items.findIndex(i=>!answered(i));if(l<0)return submit();askSubmit=true;foot('exam')},
  back(){askSubmit=false;foot('exam');const l=S.cur.items.findIndex(i=>!answered(i));$('#q'+l).scrollIntoView({block:'center'})},
@@ -917,9 +1076,11 @@ const ACT={...SYACT,
  redo(all){const ids=wrongIds().filter(i=>!wf||getQ(i).u===wf);start(all===true?ids:ids.slice(0,20),'錯題練習')},
  redoall(){ACT.redo(true)},
  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Aaron練習紀錄備份.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)},
- import(){$('#imp').click()},
- clear(){msg='clear';render(false)},
- clear2(){S={stat:{},wrong:{},gone:{},hist:[],cur:null,best:{},clr:Date.now()};dr=null;save();sync();msg='已清除全部紀錄。';render(false)}};
+ import(){admOpen('import')},
+ import2(){if(adm&&adm.ok)$('#imp').click()},
+ admno(){adm=null;admMsg='';render(false)},
+ clear(){admOpen('clear')},
+ clear2(){if(!adm||adm.k!=='clear'||!adm.ok)return;adm=null;S={stat:{},wrong:{},gone:{},hist:[],cur:null,best:{},clr:Date.now()};dr=null;save();sync();msg='已清除全部紀錄。';render(false)}};
 document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j){e.preventDefault();$('#n-'+j.dataset.jump).scrollIntoView();return}
  if(e.target.classList.contains('cv'))return e.target.classList.toggle('show');
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -936,9 +1097,9 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='ow'){onlyWrong=t.checked;render(false)}
  if(t.name==='wf'){wf=t.value;render(false)}
  if(t.name==='u'||t.name==='t'){cfg[t.name]=[...document.querySelectorAll(`[name=${t.name}]:checked`)].map(x=>x.value);render(false)}
- if(t.name==='n')cfg.n=+t.value;
- if(t.id==='imp'&&t.files[0])t.files[0].text().then(x=>{const d=JSON.parse(x);if(!d||typeof d.wrong!=='object'||!d.wrong||!Array.isArray(d.hist))throw 0;const c=S.clr||0,nw=Date.now(),W={};for(const k in d.wrong){const w=d.wrong[k];W[k]=(w.u||w.ts||0)>c?w:{...w,u:nw}}
-  Object.assign(S,merge(S,{...d,clr:c,wrong:W,hist:d.hist.map(h=>(h.a||h.ts)>c?h:{...h,a:nw})}));save();sync();msg='匯入完成。'}).catch(()=>{msg='這個檔案不是練習紀錄備份，沒有匯入。'}).then(()=>render(false))});
+ if(t.name==='n')cfg.n=+t.value;if(t.name==='lv'){cfg.lv=+t.value;render(false)}
+ if(t.id==='imp'&&t.files[0]&&adm&&adm.k==='import'&&adm.ok)t.files[0].text().then(x=>{const d=JSON.parse(x);if(!d||typeof d.wrong!=='object'||!d.wrong||!Array.isArray(d.hist))throw 0;const c=S.clr||0,nw=Date.now(),W={};for(const k in d.wrong){const w=d.wrong[k];W[k]=(w.u||w.ts||0)>c?w:{...w,u:nw}}
+  Object.assign(S,merge(S,{...d,clr:c,wrong:W,hist:d.hist.map(h=>(h.a||h.ts)>c?h:{...h,a:nw})}));save();sync();msg='匯入完成。'}).catch(()=>{msg='這個檔案不是練習紀錄備份，沒有匯入。'}).then(()=>{adm=null;render(false)})});
 render();sync();
 
 </script>
