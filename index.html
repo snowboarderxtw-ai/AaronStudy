@@ -84,13 +84,14 @@ th{font-size:15px;color:var(--sub)}
 .w .qt{font-size:16px}
 .note{background:var(--sel);border:1px solid #d9bd52;border-radius:6px;padding:10px 14px;margin:12px 0}
 @media(max-width:560px){.paper{padding:18px 14px}.q{grid-template-columns:34px minmax(0,1fr)}.score{font-size:46px}h1{font-size:25px}.mark{left:-11px}.bar .home{width:100%}.bar{gap:4px 11px}.bar a{font-size:16px}.vt td,.vt th{padding:9px 6px}}
-.adv{display:inline-block;background:var(--board);color:#fff;border-radius:4px;font-size:13px;line-height:1.5;padding:0 7px;margin-right:8px;vertical-align:2px}.orig{font:19px/1.7 var(--kai)}.vt td:first-child{min-width:7em}.hzh .zh,.hen .en{display:inline-block;min-width:3em}.unav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.unav .btn{text-align:left;padding:8px 12px}
+.solw{margin-top:8px}.sol{margin:10px 0 0;padding:0 0 0 1.5em;border-top:1px dashed var(--line)}.sol>li{padding:8px 6px}.sol>li>b{display:inline-block;margin-right:10px}.sol ul{list-style:none;margin:6px 0 0;padding:0}.sol ul li{padding:4px 6px}.sol i{font-style:normal;font-weight:700}.sol .yes{color:var(--green,#1b7a43)}.sol .no2{color:var(--red)}.now{background:#fff3c4;border-radius:5px;box-shadow:0 0 0 3px #fff3c4}#vo{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2px solid var(--board);padding:10px 16px;display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}#vo[hidden]{display:none}#vo .row{margin:0}body.voon{padding-bottom:150px}body.voon #foot{display:none}.adv{display:inline-block;background:var(--board);color:#fff;border-radius:4px;font-size:13px;line-height:1.5;padding:0 7px;margin-right:8px;vertical-align:2px}.orig{font:19px/1.7 var(--kai)}.vt td:first-child{min-width:7em}.hzh .zh,.hen .en{display:inline-block;min-width:3em}.unav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.unav .btn{text-align:left;padding:8px 12px}
 .dt2{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:0 14px}.dt2 dt,.dt2 dd{margin:0;padding:8px 0;border-bottom:1px dashed var(--line)}@media(max-width:560px){.dt2{grid-template-columns:96px minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header><nav class="bar"><a class="home" href="#home">Aaron 國一各科練習卷</a><a href="#home" data-v="home">選科目</a><a href="#note-L7" data-v="note">重點整理</a><a href="#weak" data-v="weak">弱點特訓</a><a href="#wrong" data-v="wrong">錯題本</a><a href="#log" data-v="log">成績</a></nav></header>
 <main id="m"></main>
+<div id="vo" role="region" aria-label="語音講解" hidden></div>
 <div id="foot"></div>
 <script>
 // ===== 國語：語詞 [單元, 語詞, 意思, 同義群(出題時避開), 出處句(單字才有)] =====
@@ -988,21 +989,21 @@ VOCAB.forEach(([u,w,m,g,ctx])=>{
  const cat=u[0]==='D'?'D':u,ok=v=>v[1]!==w&&v[2]!==m&&!(g&&v[3]===g)&&!v[4]===!ctx;
  const near=f=>()=>{const a=shuf(VOCAB.filter(v=>v[0]===u&&ok(v))),b=shuf(VOCAB.filter(v=>v[0]!==u&&ok(v)&&(cat!=='D'||v[0][0]==='D')));return[...new Set([w===f?w:f,...[...a,...b].map(v=>f===m?v[2]:v[1])])].slice(0,4)};
  const e=`${w}：${m}${ctx?`（${ctx}）`:''}`;
- add({u,t:'字詞',w,q:ctx?`「${ctx}」的「${w}」是什麼意思？`:`「${w}」是什麼意思？`,c:m,mk:near(m),e},'m'+u+w);
- if(!ctx){add({u,t:'字詞',w,q:`哪一個語詞的意思是「${m}」？`,c:w,mk:near(w),e},'w'+u+w);
-  if(w.length>=4&&w.length<=7&&!w.includes('，'))add({u,t:'字詞',w,q:`依解釋寫出語詞：${m}\n提示：${w[0]}${'○'.repeat(w.length-1)}`,a:[w,...VOCAB.filter(v=>v[1]!==w&&v[2]===m&&v[1][0]===w[0]&&v[1].length===w.length).map(v=>v[1])],e},'f'+u+w)}});
+ add({u,t:'字詞',w,q:ctx?`「${ctx}」的「${w}」是什麼意思？`:`「${w}」是什麼意思？`,c:m,mk:near(m),e,kd:'mean'},'m'+u+w);
+ if(!ctx){add({u,t:'字詞',w,q:`哪一個語詞的意思是「${m}」？`,c:w,mk:near(w),e,kd:'word'},'w'+u+w);
+  if(w.length>=4&&w.length<=7&&!w.includes('，'))add({u,t:'字詞',w,q:`依解釋寫出語詞：${m}\n提示：${w[0]}${'○'.repeat(w.length-1)}`,a:[w,...VOCAB.filter(v=>v[1]!==w&&v[2]===m&&v[1][0]===w[0]&&v[1].length===w.length).map(v=>v[1])],e,kd:'fill'},'f'+u+w)}});
 AGE.forEach(([w,m,n,k])=>{const o=f=>()=>[f==='a'?m:w,...shuf([...new Map(AGE.filter(a=>a[3]!==k).map(a=>[a[3],a])).values()]).slice(0,3).map(a=>f==='a'?a[1]:a[0])],e=`${w}：${m}。${n}`;
- add({u:'T',t:'字詞',w,q:`「${w}」指的是幾歲？`,c:m,mk:o('a'),e,wk:'w1'},'ag'+w);add({u:'T',t:'字詞',w,q:`哪一個說法指「${m}」？`,c:w,mk:o('w'),e},'aw'+w)});
-PH.forEach(([u,w,c,o])=>add({u,t:'字詞',w:w.replace(/[【】]/g,''),q:`${w}，畫線的字怎麼唸？`,o:[c,...o],e:`${w.replace(/【(.)】/,'$1')}：「${w.match(/【(.)】/)[1]}」讀 ${c}`},'ph'+u+w));
-ZX.forEach(([u,w,o,e])=>add({u,t:'字詞',q:`${w}，括號裡應該寫哪個字？`,o,e,wk:/騖|炭|塹|轍|壑|連/.test(o[0])?'w6':undefined},'zx'+u+w));
-MW.forEach(([u,w,c,o,e])=>add({u,t:'理解',q:`${w}，畫線的字是什麼意思？`,o:[c,...o],e,wk:'w4'},'mw'+w));
+ add({u:'T',t:'字詞',w,q:`「${w}」指的是幾歲？`,c:m,mk:o('a'),e,kd:'ag',wk:'w1'},'ag'+w);add({u:'T',t:'字詞',w,q:`哪一個說法指「${m}」？`,c:w,mk:o('w'),e,kd:'aw'},'aw'+w)});
+PH.forEach(([u,w,c,o])=>add({u,t:'字詞',kd:'ph',w:w.replace(/[【】]/g,''),q:`${w}，畫線的字怎麼唸？`,o:[c,...o],e:`${w.replace(/【(.)】/,'$1')}：「${w.match(/【(.)】/)[1]}」讀 ${c}`},'ph'+u+w));
+ZX.forEach(([u,w,o,e])=>add({u,t:'字詞',kd:'zx',q:`${w}，括號裡應該寫哪個字？`,o,e,wk:/騖|炭|塹|轍|壑|連/.test(o[0])?'w6':undefined},'zx'+u+w));
+MW.forEach(([u,w,c,o,e])=>add({u,t:'理解',kd:'mw',q:`${w}，畫線的字是什麼意思？`,o:[c,...o],e,wk:'w4'},'mw'+w));
 QS.forEach(([u,q,o,e,wk])=>add({u,t:'理解',q,...(o.a?{a:o.a}:{o}),e,wk}));
 const mean=w=>(VOCAB.find(v=>v[1]===w)||[])[2];
-SC.forEach(([u,q,c,o])=>add({u,t:'理解',q:'選出最適合填入的語詞：\n'+q,o:[c,...o],e:`${c}：${mean(c)}`,wk:'w3'}));
+SC.forEach(([u,q,c,o])=>add({u,t:'理解',kd:'sc',q:'選出最適合填入的語詞：\n'+q,o:[c,...o],e:`${c}：${mean(c)}`,wk:'w3'}));
 RD.forEach(([u,title,text,qs])=>{const p='p'+hash(u+title);PASS[p]={title,text,u,s:'zh',ids:[]};qs.forEach(([q,o,e])=>{add({u,t:'閱讀',p,q,o,e},title+q);PASS[p].ids.push('zh-'+hash(title+q))})});
 ADV.forEach(([u,t,q,o,e,wk])=>add({u,t,lv:2,q,...(o.a?{a:o.a}:{o}),e,wk},'adv'+u+q+(o.a||o)[0]));
 ARD.forEach(([u,title,text,qs])=>{const p='p'+hash('adv'+u+title);PASS[p]={title,text,u,s:'zh',lv:2,ids:[]};qs.forEach(([q,o,e])=>{add({u,t:'閱讀',lv:2,p,q,o,e},'adv'+title+q);PASS[p].ids.push('zh-'+hash('adv'+title+q))})});
-const getQ=id=>{if(Q[id])return Q[id];const[,k,seed]=id.split(':');const g=GENS[k];return g?{id,s:'zh',u:g.u,t:g.t,lv:g.lv,wk:g.wk,...g.f(rng(+seed))}:null};
+const getQ=id=>{if(Q[id])return Q[id];const[,k,seed]=id.split(':');const g=GENS[k];return g?{id,s:'zh',gk:k,u:g.u,t:g.t,lv:g.lv,wk:g.wk,...g.f(rng(+seed))}:null};
 const stemOf=q=>(q.p||'')+q.q;
 const sig=q=>stemOf(q)+(q.p||q.mk?'':'|'+(q.a?q.a[0]:[...q.o].sort().join('|')));
 const ansOf=q=>q.a?q.a[0]:q.c||q.o[0];
@@ -1150,6 +1151,91 @@ const date=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${d.g
 let cover='',dr=null,onlyWrong=false,askSubmit=false,cfg={u:null,t:null,n:20,lv:0},msg='',wf='',jump='';
 const cmpHtml=c=>`<div class="tw"><table class="cmp"><tr>${c[2].map(h=>`<th>${h}</th>`).join('')}</tr>${c[3].map(x=>`<tr>${x.map(y=>`<td>${key(y)}</td>`).join('')}</tr>`).join('')}</table></div><p class="tip" style="padding-left:14px;margin-top:10px">${key(c[4])}</p>`;
 const coverBar=(a,b)=>`<div class="row">${[['','全部顯示'],['hzh','遮住'+b],['hen','遮住'+a]].map(([x,y])=>`<label class="chip"><input type="radio" name="cover" value="${x}" ${cover===x?'checked':''}><span>${y}</span></label>`).join('')}</div>`;
+// ===== 解題過程 =====
+// 同音字：螢幕上幫助記讀音，語音也靠它唸對
+const HOMO={藐:'秒',強:'降',唳:'力',壑:'貨',礫:'力',龐:'旁',呀:'蝦',興:'姓',凸:'圖',彌:'迷',雋:'倦',咫:'紙',緘:'兼',繆:'謀',逾:'魚',磊:'壘',詮:'全',騖:'霧',絢:'炫',湛:'站',掘:'決',璞:'葡',穎:'影',彘:'智',札:'閘',哺:'補',羹:'耕',俎:'組',庖:'袍',烹:'砰',肱:'公',嗟:'街',屣:'洗',唾:'拓',殿:'電',髡:'昆',賈:'古',盍:'何',艤:'以',號:'毫',俟:'四',詭:'鬼',笄:'雞',冠:'貫',齔:'趁',晬:'醉',耄:'冒',耋:'蝶',髫:'條',戟:'己',磬:'慶'};
+const homoOf=(w,c)=>c==='為'?(w.includes('之強')?'胃':'圍'):HOMO[c];
+const LT='ABCD',plainAge=x=>x[0].replace(/（.*/,'');
+// 選項說明：典故、語詞、年齡都查得到意思
+const optInfo=o=>{const v=VOCAB.find(v=>v[1]===o&&!v[4]);if(v)return v[2];const a=AGE.find(a=>a[0]===o);return a?a[1]:''};
+const optLines=(ops,ans,f)=>ops.map((o,i)=>({t:`${ops.lt?`(${LT[i]}) `:''}${f(o)}`,ok:o===ans}));
+function tipOf(q){const x=q.q;
+ if(/默寫/.test(x))return'先把前後句唸一遍，靠語氣接出空格，再檢查每個字的部首。';
+ if(/不是|錯誤|「錯」|無法|不能|不相關/.test(x))return'注意！題目要找的是「不對」或「不符合」的那一個，先把對的刪掉。';
+ if(/相反/.test(x))return'題目要找意思相反的，先說出原本的意思，再找反面。';
+ if(/哪一組|相同|最接近|一樣/.test(x))return'先說出題目那個詞或句子的意思，再一個一個比較，留下最像的。';
+ if(/填數字|幾歲|多少/.test(x))return'先把每個說法換成數字，寫在旁邊，再計算。';
+ if(/修辭|手法|語氣/.test(x))return'先看句子「做了什麼」：放大是誇飾，有像、如是譬喻，把東西當人是擬人，兩個相反的放一起是映襯。';
+ if(/為什麼|原因|目的/.test(x))return'問原因的題目，往前後句找「因為發生了什麼」。';
+ if(/意思|解釋/.test(x))return'把詞放回句子裡，換成選項唸唸看，通順的才對。';
+ if(/主旨|道理|共同|說明|想法|看法/.test(x))return'問主旨或道理，要看整篇在說什麼，不能只看其中一句。';
+ return'先圈出題目的關鍵字，弄清楚它在問什麼。'}
+function steps(q,it){
+ const S0=[],ans=ansOf(q),ops=it&&it.o?[...it.o]:q.mk?q.mk():q.o?[...q.o]:null;if(ops)ops.lt=!!(it&&it.o);
+ const P=(h,t,l)=>S0.push({h,t,l}),end=()=>{const i=ops?ops.indexOf(ans):-1,same=q.a&&q.kd==='fill'&&q.a.length>1?`（${q.a.slice(1).join('、')}也可以）`:'';
+  P('答案',`${ops&&ops.lt?`(${LT[i]}) `:''}{${ans}}${same}`);
+  if(it&&it.r===false&&it.v)P('檢查自己',`你原本寫的是「${it.v}」。${q.e&&ops&&optInfo(it.v)?`它的意思是：${optInfo(it.v)}。`:'回頭看看是哪一步想錯了。'}`)};
+ const k=q.kd;
+ if(k==='mean'){const ctx=(q.q.match(/^「(.+?)」的「/)||[])[1];
+  P('看語詞',ctx?`回到原句「${ctx}」，看「${q.w}」前後的字在說什麼。`:`先自己說說看「${q.w}」的意思，再看選項。`);
+  P('逐項檢查','',optLines(ops,ans,o=>{const v=VOCAB.find(v=>v[2]===o);return o===ans?`${o}`:`${o}，這是「${v?v[1]:'別的語詞'}」的意思`}));end()}
+ else if(k==='word'||k==='aw'){P('抓關鍵',k==='aw'?'先想這個年齡是誰的哪個階段。':`把解釋濃縮成關鍵字，再去找語詞。`);P('逐項檢查','',optLines(ops,ans,o=>`${o}：${optInfo(o)}`));if(k==='aw')P('記法',q.e.split('。').slice(1).join('。'));end()}
+ else if(k==='ag'){const a=AGE.find(a=>a[0]===q.w);P('看字面','先從字裡找線索：有沒有數字、有沒有拆字、是男生還是女生。');P('記法',a[2]+'。');P('逐項檢查','',optLines(ops,ans,o=>{const b=AGE.filter(b=>b[1]===o).map(b=>b[0]);return`${o}：${b.join('、')}`}));end()}
+ else if(k==='fill'){P('讀解釋',`解釋是：${optInfo(q.w)||q.e}。`);P('看提示',`第一個字是「${q.w[0]}」，一共 ${q.w.length} 個字。`);end()}
+ else if(k==='ph'){const w=q.q.split('】')[0].split('【')[1],full=q.w,h=homoOf(full,w);P('看清楚字',`「${full}」的「${w}」，不能只唸它的其中一邊，也要注意它在這個詞裡的讀音。`);if(h)P('找同音字',`它和「{${h}}」同音，記住「${h}」就不會唸錯。`);else P('記讀音',`「${full}」的「${w}」讀 ${ans}。`);end()}
+ else if(k==='zx'){P('先唸出來','四個字的讀音或長相接近，不能只靠聲音選，要看部首。');P('用部首想意思',q.e);end()}
+ else if(k==='mw'){const s=q.q.split('，畫線')[0];P('看整句',q.e);P('代換看看','把選項放回句子裡，看哪一個通順。',optLines(ops,ans,o=>s.replace(/【.】/,`（${o}）`)));end()}
+ else if(k==='sc'){const s=q.q.split('\n')[1];P('找情況',`先讀句子：${s.replace('______','（　）')}想一想，這個人做了什麼？`);P('逐項檢查','',optLines(ops,ans,o=>`${o}：${optInfo(o)}`));P('放回去唸',s.replace('______',`{${ans}}`));end()}
+ else if(q.gk){genSteps(q,P);end()}
+ else if(q.p){const T=PASS[q.p].text,sen=T.split(/(?<=[。！？」])|\n/).map(x=>x.trim()).filter(Boolean),cl=[...q.e.matchAll(/「([^「」]{2,})」/g)].map(m=>m[1].replace(/[。，]$/,'')).filter(c=>T.includes(c));
+  P('看題目',tipOf(q));if(cl.length){const c=cl[0],s=sen.find(x=>x.includes(c))||c;P('回文章找線索',`看這一句：${s.length>70?c:s.replace(c,`{${c}}`)}`)}else{const bg=x=>{const y=x.replace(/[^\u4e00-\u9fff]/g,''),s=new Set();for(let i=0;i<y.length-1;i++)s.add(y.slice(i,i+2));return s},w=bg(q.q+'，'+ans+'，'+q.e),b=sen.filter(x=>!/^[※（]/.test(x)&&x.length>5).map(x=>[x,[...bg(x)].filter(g=>w.has(g)).length]).sort((m,n)=>n[1]-m[1])[0];
+   P('回文章找線索',b&&b[1]>=2?`可以從這裡開始找：${b[0].length>70?b[0].slice(0,68)+'……':b[0]}`:'把和題目有關的那一段再讀一遍，特別注意人物做了什麼、說了什麼。')}P('推論',q.e);end()}
+ else{P('看題目',tipOf(q));if(ops&&ops.every(optInfo))P('逐項檢查','',optLines(ops,ans,o=>`${o}：${optInfo(o)}`));P('想一想',q.e);end()}
+ return S0}
+function genSteps(q,P){const k=q.gk,T=[...A1,...A2],f=s=>T.concat([['期頤',100]]).filter((x,i,l)=>l.findIndex(y=>plainAge(y)===plainAge(x))===i&&s.includes(plainAge(x))).sort((a,b)=>s.indexOf(plainAge(a))-s.indexOf(plainAge(b)));
+ if(k==='age'||k==='age3'){const x=f(q.q),x2=q.q.includes('相疊');P('切開句子',k==='age'?'中間的「再增、復添、又多、再加」就是加法，從那裡切成兩半。':'題目有三個年齡，一個一個來。');P('換成數字','',x.map(a=>({t:`${plainAge(a)}：${a[1]} 歲`,ok:true})));P('計算',x2?`「相疊」是兩個疊在一起，要先乘以 2：${x[0][1]}×2＋${x[1][1]}＝${q.a[0]}`:`${x.map(a=>a[1]).join('＋')}＝${q.a[0]}`)}
+ else if(k==='hour'||k==='zo'){const z=k==='hour'?(q.q.match(/^「(.)時」/)||[])[1]||q.o[0][0]:(q.q.match(/^「.(.)」年/)||[])[1]||(ZHI.includes(q.o[0])?q.o[0]:''),i=ZHI.indexOf(z),g=i>>2;P('分三組背','子丑寅卯、辰巳午未、申酉戌亥。對應鼠牛虎兔、龍蛇馬羊、猴雞狗豬。');P('找位置',`「${z}」在第 ${g+1} 組的第 ${i%4+1} 個。`);P(k==='hour'?'算時間':'對生肖',k==='hour'?`第 ${g+1} 組從 ${[23,7,15][g]} 點開始，往後數 ${i%4} 個 2 小時，就是 ${hr(i)}。`:`同一個位置的動物是「${ANI[i]}」。${/年出生/.test(q.q)?'前面的天干不影響生肖。':''}`)}
+ else if(k==='span'){const[,a,b]=q.q.match(/從(.)時到(.)時/),i=ZHI.indexOf(a),j=ZHI.indexOf(b);P('數時辰',`從${a}時數到${b}時：${ZHI.slice(i,j+1).split('').join('、')}，一共 ${j-i+1} 個。`);P('換成小時',`「最多」表示頭尾都算，每個時辰 2 小時：${j-i+1}×2＝${q.a[0]}`)}
+ else if(k==='year'){const[,a,g,b]=q.q.match(/西元 (\d+) 年是(..)年，那麼 (\d+)/);P('算差幾年',`${b}－${a}＝${b-a}，所以天干和地支都要往後數 ${b-a} 個。`);P('天干往後數',`從「${g[0]}」數到「${q.o[0][0]}」。順序是甲乙丙丁戊己庚辛壬癸，數完再從甲開始。`);P('地支往後數',`從「${g[1]}」數到「${q.o[0][1]}」。順序是子丑寅卯、辰巳午未、申酉戌亥。`)}
+ else if(k==='sort'){const x=q.o[0].split('→');P('看方向',q.q.includes('大到小')?'題目要「由大到小」，先把大的排前面。':'題目要「由小到大」，先把小的排前面。');P('換成數字','',x.map(w=>({t:`${w}：${optInfo(w)}`,ok:true})));P('排隊','照數字排好，再去選項裡找完全一樣的順序。')}}
+const stepHtml=(q,it)=>`<ol class="sol">${steps(q,it).map(s=>`<li data-say="${esc(s.h+'。'+s.t.replace(/[{}]/g,''))}"><b>${s.h}</b>${s.t?`<span>${key(s.t)}</span>`:''}${s.l?`<ul>${s.l.map(x=>`<li data-say="${esc(x.t)}，${x.ok?(s.h==='逐項檢查'||s.h==='代換看看'?'對，就是這個':''):'不對'}"><i class="${x.ok?'yes':'no2'}" aria-hidden="true">${x.ok?'✓':'✗'}</i> ${esc(x.t)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>`;
+// ===== 語音講解（瀏覽器內建朗讀） =====
+const SAYFIX=[['項為之強','項胃之降'],['為之怡然','胃之怡然'],['盡為所吞','盡圍所吞'],['呀然','蝦然'],['興正濃','姓正濃'],['說之以隱','稅之以隱'],['諸縣令長','諸縣令掌'],['弱冠','弱貫'],['號焉','毫焉'],['心無旁騖','心無旁霧'],['好高騖遠','好高霧遠'],['賈人','古人'],['吐哺','吐補'],['倒屣','倒洗'],['樂多作','要多作'],['之官','之官']];
+const RARE='藐唳壑礫彌雋咫緘繆逾詮絢湛璞彘羹俎庖肱嗟髡盍艤俟笄齔晬耄耋髫戟磬';
+function spoken(x){for(const[a,b]of SAYFIX)x=x.split(a).join(b);
+ return x.replace(new RegExp('['+RARE+']','g'),c=>HOMO[c]||c).replace(/\(([A-D])\)/g,'選項 $1，').replace(/讀 ?[ㄅ-ㄩˊˇˋ˙]+/g,'').replace(/[ㄅ-ㄩˊˇˋ˙]+/g,'').replace(/＋/g,'加').replace(/－/g,'減').replace(/×/g,'乘以').replace(/＝/g,'等於').replace(/→/g,'，再來是，').replace(/～/g,'到').replace(/[／\/]/g,'，').replace(/＞/g,'大於').replace(/[「」『』〈〉《》【】（）()※○_]/g,' ').replace(/\s+/g,' ').trim()}
+const chunk=x=>{const o=[];let b='';for(const s of x.split(/(?<=[。！？；，：])/)){if(b&&(b+s).length>45){o.push(b);b=s}else b+=s}if(b.trim())o.push(b);return o.filter(s=>/[\u4e00-\u9fffA-Za-z0-9]/.test(s))};
+const TTS=window.speechSynthesis;let VO={q:[],i:0,run:0,on:false,note:''},vrate=1;try{vrate=+localStorage.getItem('g7aaron.rate')||1}catch(e){}
+const zhVoice=()=>{const v=TTS.getVoices(),n=x=>x.lang.replace('_','-').toLowerCase();return v.find(x=>n(x)==='zh-tw')||v.find(x=>/hant|tw/.test(n(x)))||v.find(x=>/^(zh|cmn)/.test(n(x))&&!/hk|yue/.test(n(x)))||null};
+if(TTS){TTS.getVoices();TTS.onvoiceschanged=()=>{}}
+function voBar(){const b=$('#vo');b.hidden=!VO.q.length&&!VO.note;document.body.classList.toggle('voon',!b.hidden);if(b.hidden)return b.innerHTML='';
+ b.innerHTML=VO.q.length?`<span>${VO.note||(VO.on?'正在講解':'已暫停')}</span><div class="row"><button class="btn main" data-vo="${VO.on?'pause':'play'}">${VO.on?'暫停':'繼續'}</button><button class="btn" data-vo="stop">停止</button><button class="btn" data-vo="rate">速度 ${vrate===.8?'慢':vrate===1?'正常':'快'}</button></div>`:`<span>${VO.note}</span><button class="btn" data-vo="stop">關閉</button>`}
+function voMark(){document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));const c=VO.q[VO.i];if(c&&c.el&&c.el.isConnected){c.el.classList.add('now');const r=c.el.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-170)c.el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+function voNext(){const run=VO.run,c=VO.q[VO.i];if(!c){voStop();return}voMark();
+ const u=new SpeechSynthesisUtterance(c.x),v=zhVoice();u.lang='zh-TW';if(v)u.voice=v;u.rate=vrate;VO.u=u;let st=false;
+ u.onstart=()=>{st=true;if(VO.run===run&&VO.note){VO.note='';voBar()}};
+ u.onend=()=>{if(VO.run!==run||!VO.on)return;VO.i++;voNext()};
+ u.onerror=e=>{if(VO.run!==run||['canceled','interrupted'].includes(e.error))return;VO.on=false;VO.note='這台裝置沒辦法朗讀中文，可以直接看文字步驟。';VO.q=[];voMark();voBar()};
+ setTimeout(()=>{if(VO.run===run&&VO.on&&!st&&VO.q[VO.i]===c){VO.note='還沒有聲音？請檢查音量和靜音鍵，並確認裝置已安裝中文語音。';voBar()}},5000);TTS.speak(u)}
+function voPlay(items){if(!TTS){VO={q:[],i:0,run:VO.run+1,on:false,note:'這個瀏覽器不支援朗讀，請改用 Chrome、Edge 或 Safari。'};return voBar()}
+ TTS.cancel();VO={q:items.flatMap(([el,x])=>chunk(spoken(x)).map(s=>({el,x:s}))),i:0,run:VO.run+1,on:true,note:''};voBar();voNext()}
+function voStop(){VO.run++;VO.on=false;VO.q=[];VO.note='';if(TTS)TTS.cancel();voMark();voBar()}
+const VACT={pause(){VO.run++;VO.on=false;TTS.cancel();voBar()},play(){VO.run++;VO.on=true;voBar();voNext()},stop:voStop,
+ rate(){vrate=vrate===1?1.25:vrate===1.25?.8:1;try{localStorage.setItem('g7aaron.rate',vrate)}catch(e){}if(VO.on){VO.run++;TTS.cancel();voNext()}voBar()}};
+const sayItems=root=>[...root.querySelectorAll('[data-say]')].map(e=>[e,e.dataset.say]);
+// 展開解題過程；回傳容器
+function openSol(btn,show){const box=btn.closest('.solw').querySelector('.solb'),on=show||box.hidden;
+ if(on&&!box.innerHTML){const q=getQ(btn.dataset.sol),i=btn.dataset.it;box.innerHTML=stepHtml(q,i===undefined?null:S.cur.items[i])}
+ box.hidden=!on;btn.textContent=on?'收起解題過程':'解題過程';btn.setAttribute('aria-expanded',on);return box}
+const solBtns=(id,i)=>`<div class="solw"><div class="row"><button class="btn" data-sol="${id}" ${i===undefined?'':`data-it="${i}"`} aria-expanded="false">解題過程</button><button class="btn" data-hear>聽講解</button></div><div class="solb" hidden></div></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.vo)return VACT[d.vo]();
+ if(d.sol){if(!openSol(b).hidden)return;if(VO.q.some(c=>c.el&&b.closest('.solw').contains(c.el)))voStop();return}
+ if('hear'in d){const w=b.closest('.solw'),sb=w.querySelector('[data-sol]');return voPlay(sayItems(openSol(sb,true)))}
+ if('hearsec'in d)return voPlay(sayItems(b.closest('section')));
+ if('hearall'in d){const L=[];document.querySelectorAll('.q').forEach(q=>{const sb=q.querySelector('[data-sol]');if(!sb||S.cur.items[sb.dataset.it].r)return;const t=q.querySelector('.qt');L.push([t,`第 ${+sb.dataset.it+1} 題。`+getQ(sb.dataset.sol).q.replace(/_+/g,'什麼')]);L.push(...sayItems(openSol(sb,true)))});return voPlay(L)}});
+addEventListener('hashchange',()=>{if(VO.q.length||VO.note)voStop()});addEventListener('pagehide',()=>{if(TTS)TTS.cancel()});
+
 const V={
 home(){
  const c=S.cur&&!S.cur.done?S.cur:null;
@@ -1180,17 +1266,17 @@ exam(){
   else b=`<div class="opts">${it.o.map((o,j)=>{const L='ABCD'[j];
    if(!d)return`<button class="opt ${it.v===o?'sel':''}" aria-pressed="${it.v===o}" data-i="${i}" data-j="${j}"><i>(${L})</i><span>${esc(o)}</span></button>`;
    const g=o===it.c,x=it.v===o&&!g;return`<div class="opt ${g?'good':x?'bad':''}"><i>(${L})</i><span>${esc(o)}</span>${g?'<em>正解</em>':x?'<em>你選的</em>':''}</div>`}).join('')}</div>${d&&!answered(it)?'<div class="ans">沒有作答</div>':''}`;
-  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${q.lv?'<span class="adv">進階</span>':''}${qh(q.q)}</div>${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對兩次，已從錯題本移除。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>`:''}</div></div>`});
+  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${q.lv?'<span class="adv">進階</span>':''}${qh(q.q)}</div>${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對兩次，已從錯題本移除。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>${solBtns(it.id,i)}`:''}</div></div>`});
  const bad=c.items.filter(i=>!i.r).length;
  return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
- ${d&&bad?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的</span></label><span class="sub">錯題已經自動存進錯題本</span></div>`:''}
+ ${d&&bad?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的</span></label><button class="btn" data-hearall>聽全部錯題講解</button><span class="sub">錯題已經自動存進錯題本</span></div>`:''}
  ${d&&!bad?'<p>全部答對！</p>':''}${h}</div>`},
 weak(){
  const c=id=>wrongIds('zh').filter(i=>getQ(i).wk===id).length;
  return`<h1>弱點特訓</h1><p>先看記法，再一步一步練，最後考 10 題。</p>
  <ol class="toc">${WEAK.map(w=>`<li><a href="#" data-jump="${w.id}">${w.n}</a></li>`).join('')}</ol>
- ${WEAK.map((w,i)=>`<section class="n" id="n-${w.id}"><h3>${i+1}. ${w.n}</h3><div class="sub">${w.src}</div>${c(w.id)?`<div class="hit">錯題本有 ${c(w.id)} 題</div>`:''}<div class="big">${w.m}</div><ul class="how">${w.how.map(x=>`<li>${key(x)}</li>`).join('')}</ul>
- <div class="xo">${w.x.map(x=>`<i class="no2" aria-label="錯">✗</i><span>${esc(x[0])}</span><i class="yes" aria-label="對">✓</i><span>${esc(x[1])}</span>`).join('')}</div>
+ ${WEAK.map((w,i)=>`<section class="n" id="n-${w.id}"><h3>${i+1}. ${w.n}</h3><div class="sub">${w.src}</div>${c(w.id)?`<div class="hit">錯題本有 ${c(w.id)} 題</div>`:''}<div class="big" data-say="${esc(w.n+'。記法：'+w.m)}">${w.m}</div><div class="row"><button class="btn" data-hearsec>聽講解</button></div><ul class="how">${w.how.map(x=>`<li data-say="${esc(x.replace(/[{}]/g,''))}">${key(x)}</li>`).join('')}</ul>
+ <div class="xo">${w.x.map(x=>`<i class="no2" aria-label="錯">✗</i><span data-say="常見錯誤：${esc(x[0])}">${esc(x[0])}</span><i class="yes" aria-label="對">✓</i><span data-say="正確是：${esc(x[1])}">${esc(x[1])}</span>`).join('')}</div>
  ${cmpHtml(COMP.find(x=>x[0]===w.c))}
  <div class="row">${w.d?`<button class="btn main" data-go="drill-${w.id}">一步一步練</button>`:''}<button class="btn ${w.d?'':'main'}" data-tp="${w.id}">考 10 題</button>${(S.best||{})[w.id]?`<span class="sub">最高連對 ${S.best[w.id]} 題</span>`:''}</div></section>`).join('')}`},
 drill(k){
@@ -1207,7 +1293,7 @@ note(k){
  const ns=NOTES.filter(n=>n[0]===u),wr=wrongIds('zh').map(getQ).filter(q=>q.u===u),vw=new Set(wr.map(q=>q.w).filter(Boolean)),ph=PH.filter(p=>p[0]===u);
  const voc=VOCAB.filter(v=>v[0]===u).map(v=>[v[1],v[2],v[4]]).concat(u==='T'?AGE.map(a=>[a[0],a[1]+'（'+a[2]+'）']):[]);
  return head+`<div class="row"><button class="btn main" data-tp="${u}">練習這個單元</button><button class="btn" data-tp="adv-${u}">考進階題</button><button class="btn" data-tp="read-${u}">讀 3 篇文章</button>${wr.length?`<span class="hit" style="color:var(--red)">錯題本有 ${wr.length} 題</span>`:''}</div>
- ${ns.map(n=>`<section class="n"><h3>${n[1]}</h3><dl class="dt2">${n[2].map(r=>`<dt>${key(r[0])}</dt><dd>${key(r[1])}</dd>`).join('')}</dl>${n[3].length?`<ul class="tip">${n[3].map(x=>`<li>${key(x)}</li>`).join('')}</ul>`:''}</section>`).join('')}
+ ${ns.map(n=>`<section class="n"><h3 data-say="${esc(n[1].replace(/[{}]/g,''))}。">${n[1]}</h3><div class="row"><button class="btn" data-hearsec>聽講解</button></div><dl class="dt2">${n[2].map(r=>`<dt>${key(r[0])}</dt><dd data-say="${esc((r[0]+'：'+r[1]).replace(/[{}]/g,''))}">${key(r[1])}</dd>`).join('')}</dl>${n[3].length?`<ul class="tip">${n[3].map(x=>`<li data-say="${esc(x.replace(/[{}]/g,''))}">${key(x)}</li>`).join('')}</ul>`:''}</section>`).join('')}
  ${ph.length?`<h2>讀音要注意</h2><div class="tw"><table><tr><th>語詞</th><th>讀音</th></tr>${ph.map(p=>`<tr><td>${esc(p[1]).replace(/【(.)】/,'<b class="key" style="color:var(--red)">$1</b>')}</td><td>${p[2]}</td></tr>`).join('')}</table></div>`:''}
  ${TEXTS[u]?`<h2>${u==='L8'?'詩句':'原文'}和白話</h2>${coverBar('原文','白話')}<p class="sub">遮住白話，自己翻翻看；點格子看答案。</p><div class="tw"><table class="vt ${cover}"><tr><th>原文</th><th>白話</th></tr>${TEXTS[u].map(t=>`<tr><td><span class="cv en orig">${esc(t[0])}</span></td><td><span class="cv zh">${esc(t[1])}</span></td></tr>`).join('')}</table></div>`:''}
  ${voc.length?`<h2>語詞解釋</h2>${TEXTS[u]?'':coverBar('語詞','解釋')}<p class="sub">遮住後，點格子看答案，再點一次蓋回去${vw.size?'。紅字是錯題本裡的語詞':''}。</p><div class="tw"><table class="vt ${cover}"><tr><th>語詞</th><th>解釋</th></tr>${voc.map(v=>`<tr><td><b class="cv en ${vw.has(v[0])?'miss':''}">${esc(v[0])}</b>${v[2]?`<br><span class="sub">${esc(v[2])}</span>`:''}</td><td><span class="cv zh">${esc(v[1])}</span></td></tr>`).join('')}</table></div>`:''}`},
@@ -1219,7 +1305,7 @@ wrong(){
  <div class="row">${ts.length>1?['',...ts].map(t=>`<label class="chip"><input type="radio" name="wf" value="${t}" ${wf===t?'checked':''}><span>${t?SUBJ.zh.u[t]:'全部'}</span></label>`).join(''):''}</div>
  <div class="row"><button class="btn main" data-act="redo">練習${ids.length>20?'最常錯的 20 題':`這 ${ids.length} 題`}</button>${ids.length>20?`<button class="btn" data-act="redoall">全部練習（${ids.length} 題）</button>`:''}</div>
  ${ids.map(id=>{const q=getQ(id),w=S.wrong[id];
- return`<div class="w"><div class="sub">${SUBJ[q.s].u[q.u]}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　錯 ${w.n} 次${w.k?`，已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div><details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${esc(ansOf(q))}</b></div><div class="exp">${esc(q.e)}</div></details></div>`}).join('')}`},
+ return`<div class="w"><div class="sub">${SUBJ[q.s].u[q.u]}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　錯 ${w.n} 次${w.k?`，已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div><details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${esc(ansOf(q))}</b></div><div class="exp">${esc(q.e)}</div>${solBtns(id)}</details></div>`}).join('')}`},
 log(){
  return`<h1>成績紀錄</h1>${S.hist.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${S.hist.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
  ${syHtml()}
