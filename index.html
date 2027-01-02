@@ -2105,10 +2105,10 @@ const admCheck=async p=>{const k=await crypto.subtle.importKey('raw',new TextEnc
  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('g7aaron-admin-v1'),iterations:600000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===PHASH};
 const admHtml=()=>!adm?'':adm.ok?(adm.k==='import'?`<div class="note"><p>密碼正確。備份會跟現有紀錄合併${SY?'，並同步到其他裝置':''}。</p><div class="row"><button class="btn main" data-act="import2">選擇備份檔</button><button class="btn" data-act="admno">取消</button></div></div>`
  :`<div class="note"><p>密碼正確。${SY?'<b>所有同步裝置和雲端</b>':'這台裝置'}的錯題和成績都會清除，不能復原。</p><div class="row"><button class="btn warn" data-act="clear2">確定全部清除</button><button class="btn" data-act="admno">取消</button></div></div>`)
- :`<form class="note" id="admf"><label for="apw">${adm.k==='import'?'匯入備份':'清除全部紀錄'}需要管理密碼</label><input class="fill" style="display:block" id="apw" type="password" autocomplete="off" required>${admMsg?`<p role="alert" style="color:var(--red)">${admMsg}</p>`:''}<div class="row"><button class="btn main" type="submit">確認</button><button class="btn" type="button" data-act="admno">取消</button></div></form>`;
+ :`<form class="note" id="admf"><label for="apw">${adm.k==='import'?'匯入備份':adm.k==='norec'?'不記錄閱讀歷程':'清除全部紀錄'}需要管理密碼</label><input class="fill" style="display:block" id="apw" type="password" autocomplete="off" required>${admMsg?`<p role="alert" style="color:var(--red)">${admMsg}</p>`:''}<div class="row"><button class="btn main" type="submit">確認</button><button class="btn" type="button" data-act="admno">取消</button></div></form>`;
 document.addEventListener('submit',async e=>{if(e.target.id!=='admf')return;e.preventDefault();if(admBusy||!adm)return;admBusy=true;const me=adm,p=$('#apw').value;let ok=false;
  try{ok=await admCheck(p);admMsg=ok?'':'密碼不對，再試一次。'}catch(x){admMsg='請用 https 開頭的網址打開這個網頁再試。'}
- admBusy=false;if(adm!==me)return;me.ok=ok;render(false);if(!ok)$('#apw').focus()});
+ admBusy=false;if(adm!==me)return;me.ok=ok;if(ok&&me.k==='norec'){adm=null;setNoRec(true)}render(false);if(!ok)$('#apw').focus()});
 const admOpen=k=>{adm={k,ok:false};admMsg='';msg='';render(false);$('#apw').focus()};
 
 // ===== 跨裝置同步（Firebase Realtime Database REST，不需要 SDK） =====
@@ -2255,7 +2255,8 @@ const coverBar=(a,b)=>`<div class="row">${[['','全部顯示'],['hzh','遮住'+b
 let DEV='';try{DEV=localStorage.getItem('g7aaron.dev')||'';if(!DEV){DEV=Math.random().toString(36).slice(2,7);localStorage.setItem('g7aaron.dev',DEV)}}catch(e){DEV='x'}
 const ymd=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 // 家長自己的裝置可以關掉記錄，免得把自己看的算成 Aaron
-let noRec=false;try{noRec=localStorage.getItem('g7aaron.norec')==='1'}catch(e){}
+let noRec=false;try{noRec=localStorage.getItem('g7aaron.norec2')==='1'}catch(e){} // 要輸入管理密碼才能打開
+const setNoRec=v=>{noRec=v;try{localStorage.setItem('g7aaron.norec2',v?'1':'0')}catch(e){}TK=null};
 // 數學、理化要動筆算，停頓放寬到 5 分鐘（看重點和別搞混不放寬）
 const LONG=/^(exam|rev|wrong|drill|learn)-(ma|ph|m\d)/;
 let TK=null,intent=0,lastY=0,lastPt='',ptN=0,rlDirty=0,rlSave=0;
@@ -2294,7 +2295,7 @@ function readHtml(){
  ${rdN>1?`<div class="days">${days.map(d=>{const s=sum(by(d));return`<span>${wd(d)}</span><span><i style="width:${Math.round(s/top*100)}%${s?'':';background:var(--line)'}"></i></span><span>${s?mins(s):'沒有'}</span>`}).join('')}</div>`:''}
  ${act.map(d=>`<h2>${wd(d)}</h2><div class="tw"><table><tr><th>時間</th><th>內容</th><th>真的在看</th><th>判斷</th></tr>${[...by(d).map(o=>{const j=trkJudge(o),n=trkName(o.k);return[o.t,`<tr><td>${hm(o.f)}～${hm(o.t)}</td><td>${n[0]}　${esc(n[1])}</td><td>${mins(o.s)}</td><td>${j?`<span class="st${j[0]}">${j[1]}</span><br><span class="sub">看到 ${Math.round(j[2]*100)}% 的內容</span>`:`<span class="sub">操作 ${o.n} 次</span>`}</td></tr>`]}),...ex(d).map(h=>[h.ts,`<tr><td>${hm(h.ts)}</td><td>${h.s&&SUBJ[h.s]?SUBJ[h.s].n:''}　交卷：${esc(h.title)}</td><td>${h.sec?mins(h.sec):''}</td><td><b>${h.score} 分</b>（${h.ok}／${h.n}）${h.sec&&h.sec/h.n<5?'<br><span class="st3">作答太快，可能用猜的</span>':''}</td></tr>`])].sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('')}</table></div>`).join('')}
  <h2>重點整理讀了沒</h2><p class="sub">${scopeName()}，從開始記錄到現在。</p>${Object.keys(SUBJ).filter(s=>SUBJ[s].u&&unitsOf(s).length).map(s=>`<h3>${SUBJ[s].n}</h3><div class="tw"><table>${unitsOf(s).map(u=>`<tr><td>${SUBJ[s].u[u]}</td><td>${{1:'<span class="st1">有認真看完</span>',2:'<span class="st2">看了一部分</span>',3:'<span class="st3">滑很快</span>'}[done[u]]||'<span class="sub">還沒讀</span>'}</td></tr>`).join('')}</table></div>`).join('')}
- <h2>這台裝置</h2><label class="unsure"><input type="checkbox" id="nr" ${noRec?'checked':''}><span>這台是家長在用，不要記錄閱讀歷程</span></label>${noRec?'<p class="sub">這台現在不會記錄重點整理和作答時間，只用來看。交出去的考卷還是會算進成績。</p>':''}
+ <h2>這台裝置</h2><label class="unsure"><input type="checkbox" id="nr" ${noRec?'checked':''}><span>這台是家長在用，不要記錄閱讀歷程（要管理密碼）</span></label>${adm&&adm.k==='norec'?admHtml():''}${noRec?'<p class="sub">這台現在不會記錄重點整理和作答時間，只用來看。交出去的考卷還是會算進成績。</p>':''}
  <details class="fold"><summary><h2>怎麼算的</h2></summary><p>只有滑動頁面、點按鈕或作答時才計時。看重點停住超過 60 秒、寫考卷停住超過 150 秒，那段時間不算；數學需要動筆算，寫考卷、檢討和練習時放寬到 5 分鐘；聽語音講解時放寬到 3 分鐘。切到別的分頁、只晃滑鼠、一直按同一個位置也不算。</p><p>「有認真看完」要看到八成以上的內容，而且花的時間夠讀完。它是估計，不能代表有沒有讀懂，可以跟考卷分數一起看。</p></details>`}
 // ===== 解題過程 =====
 // 同音字：螢幕上幫助記讀音，語音也靠它唸對
@@ -2678,7 +2679,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.name==='rd'){rdN=+t.value;render(false)}
  if(t.name==='cover'){cover=t.value;document.querySelectorAll('.vt').forEach(x=>x.className='vt '+cover);document.querySelectorAll('.cv.show').forEach(x=>x.classList.remove('show'))}
  if(t.name==='ex'){const x=EX.map(e=>e.id).filter(i=>i===t.value?t.checked:scope.includes(i));if(!x.length){t.checked=true;return}scope=x;saveScope();cfg.u=null;wf='';render(false);return}
- if(t.id==='nr'){noRec=t.checked;try{localStorage.setItem('g7aaron.norec',noRec?'1':'0')}catch(e){}TK=null;render(false)}
+ if(t.id==='nr'){if(t.checked){t.checked=false;admOpen('norec')}else{setNoRec(false);render(false)}}
  if(t.id==='ow'){onlyWrong=t.checked;render(false)}
  if(t.name==='wk'){wk=t.value;wf='';render(false)}
  if(t.dataset.un!==undefined){const c=S.cur,it=c.items[t.dataset.un];it.un=t.checked;if(c.done)markUn(it,t.checked);save();foot('exam');if(c.done)sync()}
