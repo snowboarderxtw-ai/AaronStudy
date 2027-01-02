@@ -84,7 +84,7 @@ th{font-size:15px;color:var(--sub)}
 .w .qt{font-size:16px}
 .note{background:var(--sel);border:1px solid #d9bd52;border-radius:6px;padding:10px 14px;margin:12px 0}
 @media(max-width:560px){.paper{padding:18px 14px}.q{grid-template-columns:34px minmax(0,1fr)}.score{font-size:46px}h1{font-size:25px}.mark{left:-11px}.bar .home{width:100%}.bar{gap:4px 11px}.bar a{font-size:16px}.vt td,.vt th{padding:9px 6px}}
-.solw{margin-top:8px}.sol{margin:10px 0 0;padding:0 0 0 1.5em;border-top:1px dashed var(--line)}.sol>li{padding:8px 6px}.sol>li>b{display:inline-block;margin-right:10px}.sol ul{list-style:none;margin:6px 0 0;padding:0}.sol ul li{padding:4px 6px}.sol i{font-style:normal;font-weight:700}.sol .yes{color:var(--green,#1b7a43)}.sol .no2{color:var(--red)}.now{background:#fff3c4;border-radius:5px;box-shadow:0 0 0 3px #fff3c4}#vo{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2px solid var(--board);padding:10px 16px;display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}#vo[hidden]{display:none}#vo .row{margin:0}body.voon{padding-bottom:150px}body.voon #foot{display:none}.adv{display:inline-block;background:var(--board);color:#fff;border-radius:4px;font-size:13px;line-height:1.5;padding:0 7px;margin-right:8px;vertical-align:2px}.orig{font:19px/1.7 var(--kai)}.vt td:first-child{min-width:7em}.hzh .zh,.hen .en{display:inline-block;min-width:3em}.unav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.unav .btn{text-align:left;padding:8px 12px}
+.hint{margin:4px 0 12px;border-left:3px solid #d9a400;padding:2px 0 2px 12px}.hint summary,.more summary{cursor:pointer;min-height:36px;line-height:36px}section.n h4{margin:18px 0 6px;font-size:1.05em}ol.how{padding-left:1.5em}.unsure{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 12px 8px 0;min-height:44px;box-sizing:border-box;cursor:pointer}.unsure input{width:20px;height:20px;margin:0;accent-color:#b26a00}.unsure:has(:checked){color:#8a5200;font-weight:700}.unb{display:inline-block;background:#fff3c4;color:#6b4200;border-radius:4px;padding:0 7px;margin-right:6px}.solw{margin-top:8px}.sol{margin:10px 0 0;padding:0 0 0 1.5em;border-top:1px dashed var(--line)}.sol>li{padding:8px 6px}.sol>li>b{display:inline-block;margin-right:10px}.sol ul{list-style:none;margin:6px 0 0;padding:0}.sol ul li{padding:4px 6px}.sol i{font-style:normal;font-weight:700}.sol .yes{color:var(--green,#1b7a43)}.sol .no2{color:var(--red)}.now{background:#fff3c4;border-radius:5px;box-shadow:0 0 0 3px #fff3c4}#vo{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2px solid var(--board);padding:10px 16px;display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}#vo[hidden]{display:none}#vo .row{margin:0}body.voon{padding-bottom:150px}body.voon #foot{display:none}.adv{display:inline-block;background:var(--board);color:#fff;border-radius:4px;font-size:13px;line-height:1.5;padding:0 7px;margin-right:8px;vertical-align:2px}.orig{font:19px/1.7 var(--kai)}.vt td:first-child{min-width:7em}.hzh .zh,.hen .en{display:inline-block;min-width:3em}.unav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.unav .btn{text-align:left;padding:8px 12px}
 .dt2{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:0 14px}.dt2 dt,.dt2 dd{margin:0;padding:8px 0;border-bottom:1px dashed var(--line)}@media(max-width:560px){.dt2{grid-template-columns:96px minmax(0,1fr)}}
 </style>
 </head>
@@ -510,7 +510,7 @@ const SC=[
 ];
 // ===== 一字多義 [單元, 句子, 正解, 錯誤, 整句意思] =====
 const MW=[
-['L7','項為【之】強','這件事（抬頭看蚊子）',['的','往','癩蝦蟆'],'脖子因為這件事而僵硬'],
+['L7','項為【之】強','這件事（抬頭看蚊子）',['的','往','癩蝦蟆'],'脖子因為「這件事」而僵硬'],
 ['L7','物外【之】趣','的',['往','蚊子','這件事'],'事物本身以外「的」樂趣'],
 ['L7','昂首觀【之】','蚊子',['的','癩蝦蟆','二蟲'],'抬頭看「蚊子」'],
 ['L7','使【之】沖煙飛鳴','蚊子',['的','二蟲','癩蝦蟆'],'讓「蚊子」衝著煙邊飛邊叫'],
@@ -1113,13 +1113,14 @@ function compose(s,us,ts,n,lv=0){
  if(res.length+out.length<n)res.push(...take(all.filter(q=>q.t!=='閱讀'&&!res.includes(q.id)),n-res.length-out.length,new Set(),used));
  if(ts.includes('閱讀'))for(const p of shuf(Object.values(PASS).filter(p=>us.includes(p.u)&&okLv(p)))){if(res.length+out.length>=n)break;out.push(...p.ids.filter(i=>!out.includes(i)).slice(0,n-res.length-out.length))}
  return[...res,...out]}
-function start(ids,title){
+function start(ids,title,opt={}){
  const same=new Set(),wg=new Map(Object.keys(S.wrong).filter(i=>i.startsWith('g:')&&getQ(i)).map(i=>[sig(getQ(i)),i]));
  ids=ids.filter(getQ).map(i=>i.startsWith('g:')&&wg.get(sig(getQ(i)))||i).filter(i=>{const k=sig(getQ(i));return!same.has(k)&&same.add(k)});if(!ids.length)return;
  const g=SUBJ.zh.t.map(t=>ids.filter(i=>getQ(i).t===t));g[2]=[...new Set(g[2].map(i=>getQ(i).p))].flatMap(p=>g[2].filter(i=>getQ(i).p===p));
- S.cur={title,s:'zh',ts:Date.now(),done:false,items:g.flat().map(id=>{const q=getQ(id);return q.a?{id,v:''}:{id,o:shuf(q.mk?q.mk():q.o),c:ansOf(q),v:null}})};
+ S.cur={title,...opt,s:'zh',ts:Date.now(),done:false,items:g.flat().map(id=>{const q=getQ(id);return q.a?{id,v:''}:{id,o:shuf(q.mk?q.mk():q.o),c:ansOf(q),v:null}})};
  save();go('exam')}
 function practice(k){
+ if(k.startsWith('cp-'))return practiceCp(k.slice(3));
  if(k.startsWith('read')){const u=k.slice(5);return start(compose('zh',u?[u]:Object.keys(SUBJ.zh.u),['閱讀'],12),(u?SUBJ.zh.u[u]:'國語')+'　閱讀練習')}
  if(k.startsWith('adv-')){const u=k.slice(4);const ids=Object.values(Q).filter(q=>q.lv&&q.u===u).map(q=>q.id);if(u==='T'){const sq=new Set();for(let i=0;sq.size<4&&i<40;i++){const id=gid(i%2?'span':'age3'),k=stemOf(getQ(id));if(!sq.has(k)){sq.add(k);ids.push(id)}}}return start(shuf(ids),SUBJ.zh.u[u]+'　進階')}
  const W=WEAK.find(x=>x.id===k);let ids=[];
@@ -1132,12 +1133,19 @@ function practice(k){
 const norm=s=>(s||'').normalize('NFKC').replace(/[\s「」『』、，。,.!?！？:：;；~～]/g,'').replace(/台/g,'臺').replace(/彊/g,'強').replace(/鎗|槍/g,'槍').replace(/^(.+?)(歲|年|小時)$/,(x,a)=>/^[\d〇零一二三四五六七八九十百兩]+$/.test(a)?a:x);
 const right=it=>{const q=getQ(it.id);return q.a?q.a.some(a=>norm(a)===norm(it.v)):it.v===it.c};
 const answered=it=>it.v!==null&&it.v!=='';
+// 不確定：答對但沒把握，也放進錯題本（gs=1），連對次數歸零
+function markUn(it,on){const w=S.wrong[it.id],nw=Date.now();
+ if(on){S.wrong[it.id]={n:w?w.n:0,k:0,ts:nw,u:nw,v:w&&w.n?w.v:'',gs:1};if(S.gone)delete S.gone[it.id];it.grad=false}
+ else if(w&&w.gs){if(w.n){delete w.gs;w.u=nw}else{delete S.wrong[it.id];(S.gone=S.gone||{})[it.id]=nw}}}
+const weakIt=it=>!it.r||it.un;
 function submit(){
  const c=S.cur;let ok=0;
  c.items.forEach(it=>{const r=it.r=right(it);if(r)ok++;
   if(Q[it.id]){const st=S.stat[it.id]=S.stat[it.id]||[0,0];st[r?0:1]++}
   const w=S.wrong[it.id];
   if(!r){S.wrong[it.id]={n:(w?w.n:0)+1,k:0,ts:Date.now(),u:Date.now(),v:it.v||''};if(S.gone)delete S.gone[it.id]}
+  else if(it.un)markUn(it,true);
+  else if(w&&it.hp){w.u=Date.now();it.hk=true}
   else if(w){w.u=Date.now();if(++w.k>=MASTER){const k=sig(getQ(it.id));[it.id,...Object.keys(S.wrong).filter(x=>x.startsWith('g:')&&getQ(x)&&sig(getQ(x))===k)].forEach(x=>{delete S.wrong[x];(S.gone=S.gone||{})[x]=Date.now()});it.grad=true}}});
  c.done=true;c.ok=ok;c.score=Math.round(ok/c.items.length*100);
  S.hist.unshift({ts:Date.now(),s:c.s,title:c.title,ok,n:c.items.length,score:c.score});S.hist=S.hist.slice(0,300);
@@ -1148,7 +1156,7 @@ const qh=s=>esc(s).replace(/【(.+?)】/g,'<u>$1</u>');
 const key=s=>esc(s).replace(/\{(.+?)\}/g,'<b class="key">$1</b>');
 const go=v=>{if(location.hash==='#'+v)render();else location.hash=v};
 const date=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
-let cover='',dr=null,onlyWrong=false,askSubmit=false,cfg={u:null,t:null,n:20,lv:0},msg='',wf='',jump='';
+let cover='',dr=null,onlyWrong=false,askSubmit=false,cfg={u:null,t:null,n:20,lv:0},msg='',wf='',wk='',jump='';
 const cmpHtml=c=>`<div class="tw"><table class="cmp"><tr>${c[2].map(h=>`<th>${h}</th>`).join('')}</tr>${c[3].map(x=>`<tr>${x.map(y=>`<td>${key(y)}</td>`).join('')}</tr>`).join('')}</table></div><p class="tip" style="padding-left:14px;margin-top:10px">${key(c[4])}</p>`;
 const coverBar=(a,b)=>`<div class="row">${[['','全部顯示'],['hzh','遮住'+b],['hen','遮住'+a]].map(([x,y])=>`<label class="chip"><input type="radio" name="cover" value="${x}" ${cover===x?'checked':''}><span>${y}</span></label>`).join('')}</div>`;
 // ===== 解題過程 =====
@@ -1233,10 +1241,94 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.sol){if(!openSol(b).hidden)return;if(VO.q.some(c=>c.el&&b.closest('.solw').contains(c.el)))voStop();return}
  if('hear'in d){const w=b.closest('.solw'),sb=w.querySelector('[data-sol]');return voPlay(sayItems(openSol(sb,true)))}
  if('hearsec'in d)return voPlay(sayItems(b.closest('section')));
- if('hearall'in d){const L=[];document.querySelectorAll('.q').forEach(q=>{const sb=q.querySelector('[data-sol]');if(!sb||S.cur.items[sb.dataset.it].r)return;const t=q.querySelector('.qt');L.push([t,`第 ${+sb.dataset.it+1} 題。`+getQ(sb.dataset.sol).q.replace(/_+/g,'什麼')]);L.push(...sayItems(openSol(sb,true)))});return voPlay(L)}});
+ if('hearall'in d){const L=[];document.querySelectorAll('.q').forEach(q=>{const sb=q.querySelector('[data-sol]');if(!sb||!weakIt(S.cur.items[sb.dataset.it]))return;const t=q.querySelector('.qt');L.push([t,`第 ${+sb.dataset.it+1} 題。`+getQ(sb.dataset.sol).q.replace(/_+/g,'什麼')]);L.push(...sayItems(openSol(sb,true)))});return voPlay(L)}});
 addEventListener('hashchange',()=>{if(VO.q.length||VO.note)voStop()});addEventListener('pagehide',()=>{if(TTS)TTS.cancel()});
 
+// ===== 觀念診斷：把錯題歸到觀念，先講觀念和方法再練習 =====
+const CP={
+ w1:{n:'年齡代稱',m:'每個說法背後都是一個數字，先換成數字再想'},w2:{n:'時辰、地支和干支年',m:'子時從 23 點起跑，兩小時一站；干支年是「天干＋地支」兩個字'},
+ w3:{n:'典故的意思和用法',m:'典故要放對情境：誰對誰？好事還是壞事？說自己還是說別人？'},w4:{n:'文言文的一字多義',m:'同一個字在不同句子裡，意思會不一樣，要看它的前後'},
+ w5:{n:'排大小、排長短',m:'沒有換成數字就不能比'},w6:{n:'形近字和諧音',m:'長得像的字看部首，吉祥圖要唸出聲音'},
+ ph:{n:'字音',m:'同一個字在不同的詞裡，讀音可能不同；也不能「有邊讀邊」',how:['先想這個字在詞裡是{什麼意思}，意思不同，讀音就不同','找一個你很熟的{同音字}來記','例：「強」當僵硬時和「降」同音，當力量大時才讀「牆」'],},
+ zx:{n:'字形',m:'聲音一樣的字，靠部首分辨意思',how:['先說出整個詞的{意思}','想這個意思和什麼有關：水、手、言、馬、玉……','選出{部首}符合的字'],c:'c12'},
+ wd:{n:'語詞解釋',m:'把詞拆成一個一個字，再合起來想',how:['先解釋你{認得的字}，例如「徐噴」的徐＝慢','放回課文{原句}，看它在形容誰、形容什麼','選項很像時，找出{不一樣的那幾個字}']},
+ rh:{n:'修辭和寫作手法',m:'看句子「做了什麼動作」，就知道是哪種手法',how:['{誇飾}：放大或縮小到不可能，例：夏蚊成雷','{譬喻}：把 A 說成像 B，常有「像、如、是」','{映襯}：兩個相反的放在一起，例：咫尺和千里','{伏筆}：前面先埋線索，後面才揭曉']},
+ mo:{n:'默寫',m:'不要一個字一個字背，要跟著畫面背',how:['先想這一句在寫{什麼畫面}','把前一句和後一句{連著唸}三次','寫完檢查{部首}，最容易錯的是同音字']},
+ ho:{n:'吉祥語',m:'先唸出聲音找諧音；沒有諧音，就想它象徵什麼',how:['把圖裡的東西一個一個{唸出來}','換成同音的好字：瓶→平、魚→餘、蝠→福、鹿→祿','桃子、松樹、鶴不是諧音，是{象徵長壽}'],c:'c13'},
+ rc:{n:'古文閱讀',m:'古文常省略主語，每一句都要先問「誰做的」',how:['先看註解和題目，再讀文章','每個句號停一下，補上{主語}（誰）','看到之、其，往{前面}找是指誰','問主旨就看{結尾}，或看人物最後的結果']},
+ rm:{n:'白話閱讀',m:'答案在文章裡，不是靠自己的感覺',how:['先讀題目，圈出{關鍵字}','回文章找到那一段，看{前後兩句}','問心情或原因：看人物的{動作和說的話}','每個選項都要能在文章裡{找到證據}']},
+ L7:{n:'〈兒時記趣〉課文內容',u:'L7',m:'先總說「物外之趣」，再用蚊子、蟲蟻、癩蝦蟆三件事分說'},L8:{n:'〈朋友相交〉課文內容',u:'L8',m:'全文只講一件事：交朋友貴在誠信'},L9:{n:'〈音樂家與職籃巨星〉課文內容',u:'L9',m:'兩個例子、一個結論：想成功一定要苦練'},L10:{n:'〈玫瑰淚〉課文內容',u:'L10',m:'前面的怪話都是線索，到結尾才明白'},S3:{n:'自學三課文內容',u:'S3',m:'愛要化為行動，一點一滴聚成大河'},R:{n:'文言閱讀 11～15 內容',u:'R',m:'每一篇用一句話記住：誰、做了什麼、結果怎樣'}};
+WEAK.forEach(w=>Object.assign(CP[w.id],{how:w.how,c:w.c}));
+const isOld=p=>(PASS[p].text.match(/[曰也矣焉乎哉之其]/g)||[]).length/PASS[p].text.length>.035||/〈.+〉|《.+》/.test(PASS[p].text);
+const _cp={};
+function concept(q){if(_cp[q.id])return _cp[q.id];
+ const f=()=>{if(q.p)return isOld(q.p)?'rc':'rm';const k=q.kd;
+  if(k==='ph'||k==='zx')return k;if(k==='ag'||k==='aw')return'w1';if(q.wk)return q.wk;
+  if(/^D/.test(q.u))return'w3';if(['mean','word','fill'].includes(k))return q.u==='Y'?'ho':'wd';
+  if(/默寫/.test(q.q))return'mo';if(/修辭|誇飾|映襯|反襯|譬喻|手法|伏筆|語氣|主動句|語序/.test(q.q))return'rh';
+  if(q.u==='Y')return'ho';if(q.u==='T')return'w1';return q.u};
+ return _cp[q.id]=f()}
+// 依錯題本整理觀念：錯的算 2 分、不確定算 1 分
+function diagnose(){const m={};wrongIds('zh').forEach(id=>{const q=getQ(id),w=S.wrong[id],c=concept(q),g=m[c]=m[c]||{c,ids:[],bad:0,un:0,p:0};g.ids.push(id);w.n>0?g.bad++:g.un++;g.p+=w.n>0?1+Math.min(w.n,3):1});return Object.values(m).sort((a,b)=>b.p-a.p)}
+const words=x=>{const y=x.replace(/[^\u4e00-\u9fff]/g,''),s=new Set();for(let i=0;i<y.length-1;i++)s.add(y.slice(i,i+2));return s};
+// 針對他錯過的題目，整理要分清楚的東西（不說哪題的答案）
+function focus(g){const qs=g.ids.map(id=>[getQ(id),S.wrong[id]]),T=new Map(),rows=[];let h='這些先分清楚';
+ const put=o=>{const i=o&&optInfo(o);if(i)T.set(o,i)};
+ if(g.c==='ph'){qs.forEach(([q])=>{const c=(q.q.match(/【(.)】/)||[])[1],s=homoOf(q.w,c);rows.push([q.q.split('，')[0].replace(/【(.)】/,'{$1}'),s?`和「${s}」同音`:'']) });h='這些字的讀音'}
+ else if(g.c==='zx'){qs.forEach(([q])=>rows.push([q.q.split('，括號')[0],q.e]));h='這些字怎麼分'}
+ else if(g.c==='w4'){qs.filter(([q])=>q.kd==='mw').forEach(([q])=>rows.push([q.q.split('，畫線')[0].replace(/【(.)】/,'{$1}'),q.e]));h='先看懂整句的意思'}
+ else if(g.c==='rc'||g.c==='rm'){[...new Set(qs.map(([q])=>q.p))].forEach(p=>rows.push([PASS[p].title,`${qs.filter(([q])=>q.p===p).length} 題。重讀一次，先說出：誰？做了什麼？結果怎樣？`]));h='要重讀的文章'}
+ else{qs.forEach(([q,w])=>{put(w.v);put(ansOf(q));if(q.w)put(q.w);const v=VOCAB.find(v=>v[2]===w.v);if(v&&!v[4])put(v[1]);
+   if(q.kd==='mean'&&!optInfo(q.w))rows.push([(q.q.match(/^「(.+?)」的「/)||[,''])[1]+'：'+q.w,q.c])});
+  rows.unshift(...shuf([...T.entries()],rng(7)))}
+ return{h,rows:rows.slice(0,8)}}
+// 課文內容類：挑出和錯題最相關的重點段落
+function noteFor(g){const w=words(g.ids.map(id=>{const q=getQ(id);return q.q+'，'+q.e}).join('，'));
+ return NOTES.filter(n=>n[0]===g.c).map(n=>[n,[...words(n[1]+n[2].flat().join('，'))].filter(x=>w.has(x)).length]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0])}
+const noteHow=()=>['先說出這一課的{主旨}，再看題目','回想事情的{順序}：先發生什麼，後來怎樣','選項和主旨{相反}的，先刪掉'];
+const nb=x=>x.replace(/[{}]/g,''),say=x=>`data-say="${esc(nb(x))}"`;
+function cpCard(g,i){const c=CP[g.c],f=focus(g),ns=c.u?noteFor(g):[],cm=c.c&&COMP.find(x=>x[0]===c.c);
+ return`<section class="n" id="n-${g.c}"><h3>${i+1}. ${c.n}</h3><div class="sub">${[g.bad?`答錯 ${g.bad} 題`:'',g.un?`不確定 ${g.un} 題`:''].filter(Boolean).join('，')}</div>
+ <div class="row"><button class="btn" data-hearsec>聽講解</button></div>
+ <h4>觀念</h4><div class="big" ${say(c.n+'。觀念：'+c.m)}>${key(c.m)}</div>
+ <h4 ${say('解題方法。')}>解題方法</h4><ol class="how">${(c.how||noteHow()).map(x=>`<li ${say(x)}>${key(x)}</li>`).join('')}</ol>
+ ${ns.map(n=>`<h4 ${say(n[1])}>${key(n[1])}</h4><dl class="dt2">${n[2].map(r=>`<dt>${key(r[0])}</dt><dd ${say(r[0]+'：'+r[1])}>${key(r[1])}</dd>`).join('')}</dl>`).join('')}
+ ${f.rows.length&&!ns.length?`<h4 ${say(f.h)}>${f.h}</h4><dl class="dt2">${f.rows.map(r=>`<dt>${key(r[0])}</dt><dd ${say(r[0]+'：'+r[1])}>${esc(r[1])}</dd>`).join('')}</dl>`:''}
+ ${cm?`<details class="more"><summary>對照表：${cm[1]}</summary>${cmpHtml(cm)}</details>`:''}
+ <div class="row"><button class="btn main" data-tp="cp-${g.c}">看懂了，練這個觀念</button></div></section>`}
+function learnHtml(){const D=diagnose();
+ if(!D.length)return`<h1>不懂的觀念</h1><p>錯題本目前是空的。先考一份，答錯或勾「不確定」的題目會在這裡整理成觀念。</p><div class="row"><button class="btn main" data-go="set-zh">去考試</button></div>`;
+ const n=D.reduce((a,g)=>a+g.ids.length,0);
+ return`<h1>不懂的觀念</h1><p>從錯題本的 ${n} 題整理出 ${D.length} 個觀念，最需要加強的排在前面。一次練前面一兩個就好。</p>
+ <ol class="toc">${D.map(g=>`<li><a href="#" data-jump="${g.c}">${CP[g.c].n}</a>（${g.ids.length} 題）</li>`).join('')}</ol>${D.map(cpCard).join('')}`}
+// 練一個觀念：先放他錯過的，再補同觀念的新題，共 10 題
+function practiceCp(c){const g=diagnose().find(g=>g.c===c),ids=g?g.ids.slice(0,8):[],seen=new Set(ids.map(i=>stemOf(getQ(i))));
+ const add=id=>{const k=stemOf(getQ(id));if(!seen.has(k)){seen.add(k);ids.push(id)}};
+ const gs=Object.keys(GENS).filter(k=>GENS[k].wk===c);for(let i=0;gs.length&&ids.length<10&&i<6;i++)add(gid(gs[i%gs.length]));
+ if(c==='rc'||c==='rm'){for(const p of shuf(Object.values(PASS))){if(ids.length>=10)break;if(concept(getQ(p.ids[0]))===c&&!p.ids.some(i=>ids.includes(i)))p.ids.forEach(add)}}
+ else Object.values(Q).filter(q=>!S.wrong[q.id]&&concept(q)===c).map(q=>[q.id,rank(q.id)]).sort((a,b)=>a[1]-b[1]).forEach(([id])=>{if(ids.length<10)add(id)});
+ start(ids,'觀念練習　'+CP[c].n,{hint:true,cp:c})}
+// 單題提示：觀念＋方法＋線索，不說答案
+function hints(q,it){const c=CP[concept(q)],ans=ansOf(q),k=q.kd,L=[['觀念',c.m]];let t=tipOf(q);
+ if(k==='mean'){const x=(q.q.match(/^「(.+?)」的「/)||[])[1];t=x?`把每個選項放進「${x}」裡換換看，哪個最通順？`:`把「${q.w}」一個字一個字拆開，先解釋你認得的字。`}
+ else if(k==='word')t='圈出解釋裡最重要的兩三個字，再看哪個語詞裡有相關的字。';
+ else if(k==='fill')t=`最後一個字是「${q.w.at(-1)}」。`;
+ else if(k==='ag'||k==='aw')t='看字面：有沒有數字？能不能拆字？是男生還是女生？孔子說的是 15、30、40、50、60、70。';
+ else if(k==='ph')t=`先想「${q.w}」整個詞是什麼意思，再把四個讀音都放進去唸一次。`;
+ else if(k==='zx')t='先說出整個詞的意思，想它和什麼有關，再看四個字的部首。';
+ else if(k==='mw')t=`整句的意思是：${q.e.replace(/，讀.*$/,'').replace(/「[^」]*」/g,'（　）')}。括號裡填什麼才通順？`;
+ else if(k==='sc')t=`這句話在說：${mean(ans)}。`;
+ else if(q.gk){const a=[];genSteps(q,(h,x)=>a.push(x));t=a[0]}
+ if(c.u){const w=words(q.q+'，'+q.e),core=ans.replace(/[、，。].*$/,''),b=NOTES.filter(n=>n[0]===c.u).flatMap(n=>n[2]).map(r=>[nb(r[0]+'：'+r[1]),0]).filter(r=>![ans,core].some(a=>r[0].includes(a))&&![...words(ans)].filter((x,i,l)=>r[0].includes(x)).length).map(r=>[r[0],[...words(r[0])].filter(x=>w.has(x)).length]).sort((m,n)=>n[1]-m[1])[0];if(b&&b[1]>=2)L.push(['相關重點',b[0]])}
+ L.push(['方法',t]);
+ if(q.p){const s=steps(q).find(s=>s.h==='回文章找線索');if(s)L.push(['線索',nb(s.t)])}
+ else if(it&&it.o&&!q.gk){const w=it.o.find(o=>o!==ans&&(k==='mean'?VOCAB.some(v=>v[2]===o):optInfo(o)));if(w&&k!=='ag')L.push(['先刪一個',k==='mean'?`「${w}」是「${VOCAB.find(v=>v[2]===w)[1]}」的意思。`:`「${w}」的意思是：${optInfo(w)}。`])}
+ return L}
+const hintHtml=(q,it,i)=>`<details class="hint" data-hi="${i}"><summary>看提示</summary><dl class="dt2">${hints(q,it).map(x=>`<dt>${x[0]}</dt><dd>${key(x[1])}</dd>`).join('')}</dl></details>`;
+document.addEventListener('toggle',e=>{const t=e.target;if(!t.open||!t.dataset||t.dataset.hi===undefined)return;const it=S.cur&&S.cur.items[t.dataset.hi];if(it&&!S.cur.done&&!it.hp){it.hp=true;save()}},true);
+
 const V={
+learn:learnHtml,
 home(){
  const c=S.cur&&!S.cur.done?S.cur:null;
  return`<h1>今天要練習哪一科？</h1>${c?`<div class="note row"><span>有一份還沒交的考卷：${esc(c.title)}，寫了 ${c.items.filter(answered).length}／${c.items.length} 題</span><button class="btn main" data-go="exam">繼續作答</button></div>`:''}
@@ -1250,13 +1342,13 @@ set(k){
  <h2>題型</h2><div class="row">${s.t.map(a=>chip('checkbox','t',a,TN[a],cfg.t.includes(a))).join('')}</div>
  <h2>難度</h2><div class="row">${[[0,'混合'],[1,'只考基礎'],[2,'只考進階']].map(([a,b])=>chip('radio','lv',a,b,cfg.lv===a)).join('')}</div>
  <h2>題數</h2><div class="row">${[10,20,30,50].map(a=>chip('radio','n',a,a+' 題',cfg.n===a)).join('')}</div>
- <div class="row" style="margin-top:28px"><button class="btn main" data-act="new" data-s="${k}" ${ready?'':'disabled'}>開始考試</button><button class="btn" data-tp="read">閱讀練習 3 篇</button>${w?`<button class="btn" data-go="wrong">練習錯題（${w}）</button>`:''}</div>
+ <div class="row" style="margin-top:28px"><button class="btn main" data-act="new" data-s="${k}" ${ready?'':'disabled'}>開始考試</button><button class="btn" data-tp="read">閱讀練習 3 篇</button>${w?`<button class="btn" data-go="learn">看不懂的觀念（錯題 ${w}）</button>`:''}</div>
  ${ready?'<p class="sub">每次出題都不同，會先出沒做過的和錯過的題目。範圍小時，題數可能比選的少。</p>':cfg.u.length&&cfg.t.length?'<p class="sub">進階題只有「理解」和「閱讀」，請至少選一種。</p>':'<p class="sub">範圍和題型至少各選一個。</p>'}`},
 exam(){
  const c=S.cur;if(!c)return V.home();
  const d=c.done,num='一二三';let si=0,lt='',lp='',h='';
  c.items.forEach((it,i)=>{const q=getQ(it.id);if(!q)return;
-  if(d&&onlyWrong&&it.r)return;
+  if(d&&onlyWrong&&!weakIt(it))return;
   if(q.t!==lt){lt=q.t;h+=`<div class="sec">${num[si++]}、${q.t}</div>`}
   if(q.p&&q.p!==lp){lp=q.p;h+=`<div class="pass"><b>${esc(PASS[q.p].title)}</b>${esc(PASS[q.p].text)}</div>`}
   const mark=d?(it.r?'<svg class="mark" viewBox="0 0 40 40" role="img" aria-label="答對"><ellipse cx="20" cy="20" rx="16" ry="14" transform="rotate(-12 20 20)"/></svg>':'<svg class="mark" viewBox="0 0 40 40" role="img" aria-label="答錯"><path opacity=".6" d="M8 8 L31 31 M31 7 L9 32"/></svg>'):'';
@@ -1266,11 +1358,11 @@ exam(){
   else b=`<div class="opts">${it.o.map((o,j)=>{const L='ABCD'[j];
    if(!d)return`<button class="opt ${it.v===o?'sel':''}" aria-pressed="${it.v===o}" data-i="${i}" data-j="${j}"><i>(${L})</i><span>${esc(o)}</span></button>`;
    const g=o===it.c,x=it.v===o&&!g;return`<div class="opt ${g?'good':x?'bad':''}"><i>(${L})</i><span>${esc(o)}</span>${g?'<em>正解</em>':x?'<em>你選的</em>':''}</div>`}).join('')}</div>${d&&!answered(it)?'<div class="ans">沒有作答</div>':''}`;
-  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${q.lv?'<span class="adv">進階</span>':''}${qh(q.q)}</div>${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對兩次，已從錯題本移除。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>${solBtns(it.id,i)}`:''}</div></div>`});
- const bad=c.items.filter(i=>!i.r).length;
- return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
- ${d&&bad?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的</span></label><button class="btn" data-hearall>聽全部錯題講解</button><span class="sub">錯題已經自動存進錯題本</span></div>`:''}
- ${d&&!bad?'<p>全部答對！</p>':''}${h}</div>`},
+  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${q.lv?'<span class="adv">進階</span>':''}${qh(q.q)}</div>${!d&&c.hint?hintHtml(q,it,i):''}${b}${d&&!it.r?(it.un?'<div class="sub">你有勾「不確定」</div>':''):`<label class="unsure"><input type="checkbox" data-un="${i}" ${it.un?'checked':''}><span>${d?'這題是猜的，放進錯題本':'不確定'}</span></label>`}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對兩次，已從錯題本移除。':''}${it.hk?'\n這題有看提示，所以先留在錯題本，下次不看提示再答一次。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>${solBtns(it.id,i)}`:''}</div></div>`});
+ const bad=c.items.filter(i=>!i.r).length,un=c.items.filter(i=>i.r&&i.un).length;
+ return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題${un?`（其中 ${un} 題不確定）`:''}，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案。用猜的題目，記得勾「不確定」`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
+ ${d&&(bad||un)?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的和不確定的</span></label><button class="btn main" data-go="learn">先看不懂的觀念</button><button class="btn" data-hearall>聽這些題目的講解</button><span class="sub">這些題目已經存進錯題本</span></div>`:''}
+ ${d&&!bad?'<p>全部答對！</p>':''}${!d&&c.cp?`<details class="note" open><summary><b>${CP[c.cp].n}</b></summary><p>${key(CP[c.cp].m)}</p><ol class="how">${(CP[c.cp].how||noteHow()).map(x=>`<li>${key(x)}</li>`).join('')}</ol></details>`:''}${h}</div>`},
 weak(){
  const c=id=>wrongIds('zh').filter(i=>getQ(i).wk===id).length;
  return`<h1>弱點特訓</h1><p>先看記法，再一步一步練，最後考 10 題。</p>
@@ -1298,14 +1390,15 @@ note(k){
  ${TEXTS[u]?`<h2>${u==='L8'?'詩句':'原文'}和白話</h2>${coverBar('原文','白話')}<p class="sub">遮住白話，自己翻翻看；點格子看答案。</p><div class="tw"><table class="vt ${cover}"><tr><th>原文</th><th>白話</th></tr>${TEXTS[u].map(t=>`<tr><td><span class="cv en orig">${esc(t[0])}</span></td><td><span class="cv zh">${esc(t[1])}</span></td></tr>`).join('')}</table></div>`:''}
  ${voc.length?`<h2>語詞解釋</h2>${TEXTS[u]?'':coverBar('語詞','解釋')}<p class="sub">遮住後，點格子看答案，再點一次蓋回去${vw.size?'。紅字是錯題本裡的語詞':''}。</p><div class="tw"><table class="vt ${cover}"><tr><th>語詞</th><th>解釋</th></tr>${voc.map(v=>`<tr><td><b class="cv en ${vw.has(v[0])?'miss':''}">${esc(v[0])}</b>${v[2]?`<br><span class="sub">${esc(v[2])}</span>`:''}</td><td><span class="cv zh">${esc(v[1])}</span></td></tr>`).join('')}</table></div>`:''}`},
 wrong(){
- const all=wrongIds(),ids=wf?all.filter(i=>getQ(i).u===wf):all,ts=Object.keys(SUBJ.zh.u).filter(u=>all.some(i=>getQ(i).u===u));
- if(!all.length)return`<h1>錯題本</h1><p>目前沒有錯題。考完交卷後，答錯的題目會自動出現在這裡。</p><div class="row"><button class="btn main" data-go="home">去練習</button></div>`;
- if(!ids.length){wf='';return V.wrong()}
- return`<h1>錯題本</h1><p>共 ${all.length} 題。同一題連續答對兩次，就會從這裡移除。</p>
+ const tot=wrongIds(),inK=i=>!wk||(wk==='un'?S.wrong[i].gs:S.wrong[i].n>0),all=tot.filter(inK),ids=wf?all.filter(i=>getQ(i).u===wf):all,nU=tot.filter(i=>S.wrong[i].gs).length,nW=tot.filter(i=>S.wrong[i].n>0).length,ts=Object.keys(SUBJ.zh.u).filter(u=>all.some(i=>getQ(i).u===u));
+ if(!tot.length)return`<h1>錯題本</h1><p>目前沒有題目。考完交卷後，答錯的和勾「不確定」的題目會自動出現在這裡。</p><div class="row"><button class="btn main" data-go="home">去練習</button></div>`;
+ if(!ids.length){if(wf)wf='';else wk='';return V.wrong()}
+ return`<h1>錯題本</h1><p>共 ${tot.length} 題。同一題連續兩次答對，而且沒有勾「不確定」，就會從這裡移除。</p>
+ <div class="row">${nU?[['','全部',tot.length],['bad','答錯的',nW],['un','不確定的',nU]].filter(x=>x[2]).map(x=>`<label class="chip"><input type="radio" name="wk" value="${x[0]}" ${wk===x[0]?'checked':''}><span>${x[1]} ${x[2]}</span></label>`).join(''):''}</div>
  <div class="row">${ts.length>1?['',...ts].map(t=>`<label class="chip"><input type="radio" name="wf" value="${t}" ${wf===t?'checked':''}><span>${t?SUBJ.zh.u[t]:'全部'}</span></label>`).join(''):''}</div>
- <div class="row"><button class="btn main" data-act="redo">練習${ids.length>20?'最常錯的 20 題':`這 ${ids.length} 題`}</button>${ids.length>20?`<button class="btn" data-act="redoall">全部練習（${ids.length} 題）</button>`:''}</div>
+ <div class="row"><button class="btn main" data-go="learn">先看觀念再練習</button><button class="btn" data-act="redo">直接練習${ids.length>20?'最常錯的 20 題':`這 ${ids.length} 題`}</button>${ids.length>20?`<button class="btn" data-act="redoall">全部練習（${ids.length} 題）</button>`:''}</div>
  ${ids.map(id=>{const q=getQ(id),w=S.wrong[id];
- return`<div class="w"><div class="sub">${SUBJ[q.s].u[q.u]}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　錯 ${w.n} 次${w.k?`，已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div><details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${esc(ansOf(q))}</b></div><div class="exp">${esc(q.e)}</div>${solBtns(id)}</details></div>`}).join('')}`},
+ return`<div class="w"><div class="sub">${SUBJ[q.s].u[q.u]}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${w.gs?'<span class="unb">不確定</span>':''}${w.n?`錯 ${w.n} 次`:''}${w.k?` 已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div><details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${esc(ansOf(q))}</b></div><div class="exp">${esc(q.e)}</div>${solBtns(id)}</details></div>`}).join('')}`},
 log(){
  return`<h1>成績紀錄</h1>${S.hist.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${S.hist.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
  ${syHtml()}
@@ -1314,14 +1407,14 @@ log(){
 function foot(v){
  const c=S.cur;let h='';
  if(v==='exam'&&c){if(!c.done){const a=c.items.filter(answered).length,l=c.items.length-a;
-  h=askSubmit&&l?`<span role="status">還有 ${l} 題沒寫，沒寫的算錯。</span><button class="btn" data-act="back">回去寫</button><button class="btn main" data-act="submit2">直接交卷</button>`:`<span>已作答 ${a}／${c.items.length}</span><button class="btn main" data-act="submit">交卷</button>`}
- else h=`<span></span>${c.items.some(i=>!i.r)?'<button class="btn" data-act="redobad">重考錯的</button>':''}<button class="btn" data-act="again">同一份再考</button><button class="btn main" data-go="${SUBJ[c.s]?'set-'+c.s:'home'}">出新考卷</button>`}
+  h=askSubmit&&l?`<span role="status">還有 ${l} 題沒寫，沒寫的算錯。</span><button class="btn" data-act="back">回去寫</button><button class="btn main" data-act="submit2">直接交卷</button>`:`<span>已作答 ${a}／${c.items.length}${c.items.some(i=>i.un)?`，不確定 ${c.items.filter(i=>i.un).length}`:''}</span><button class="btn main" data-act="submit">交卷</button>`}
+ else h=`<span></span>${c.items.some(weakIt)?'<button class="btn" data-act="redobad">重考錯的和不確定的</button>':''}<button class="btn" data-act="again">同一份再考</button><button class="btn main" data-go="${SUBJ[c.s]?'set-'+c.s:'home'}">出新考卷</button>`}
  $('#foot').innerHTML=h?`<div class="foot"><div>${saveOk?'':'<span>這個瀏覽器無法儲存紀錄</span>'}${h}</div></div>`:''}
 function render(top=true){
  const h=location.hash.slice(1)||'home',[v,k]=h.startsWith('aaron=')?['join']:h.split('-');
  document.querySelectorAll('.bar [data-v]').forEach(a=>a.hidden=!authed);if(!authed){$('#m').innerHTML=loginHtml();$('#foot').innerHTML='';return}
  $('#m').innerHTML=v==='join'?joinHtml():(V[v]||V.home)(k);foot(v);
- document.querySelectorAll('[data-v]').forEach(a=>{const on=a.dataset.v===v||(a.dataset.v==='home'&&v==='set')||(a.dataset.v==='weak'&&v==='drill');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ document.querySelectorAll('[data-v]').forEach(a=>{const on=a.dataset.v===v||(a.dataset.v==='home'&&v==='set')||(a.dataset.v==='weak'&&v==='drill')||(a.dataset.v==='wrong'&&v==='learn');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  if(top)scrollTo(0,0);if(v==='note'&&jump){$('#n-'+jump).scrollIntoView();jump=''}}
 addEventListener('hashchange',()=>{askSubmit=false;msg='';adm=null;admMsg='';onlyWrong=false;render()});
 const ACT={...SYACT,
@@ -1332,9 +1425,9 @@ const ACT={...SYACT,
  submit(){const l=S.cur.items.findIndex(i=>!answered(i));if(l<0)return submit();askSubmit=true;foot('exam')},
  back(){askSubmit=false;foot('exam');const l=S.cur.items.findIndex(i=>!answered(i));$('#q'+l).scrollIntoView({block:'center'})},
  submit2(){askSubmit=false;submit()},
- again(){start(S.cur.items.map(i=>i.id),S.cur.title)},
- redobad(){start(S.cur.items.filter(i=>!i.r).map(i=>i.id),'錯題重考')},
- redo(all){const ids=wrongIds().filter(i=>!wf||getQ(i).u===wf);start(all===true?ids:ids.slice(0,20),'錯題練習')},
+ again(){start(S.cur.items.map(i=>i.id),S.cur.title,S.cur.hint?{hint:true,cp:S.cur.cp}:{})},
+ redobad(){start(S.cur.items.filter(weakIt).map(i=>i.id),'錯題重考',{hint:true})},
+ redo(all){const ids=wrongIds().filter(i=>(!wf||getQ(i).u===wf)&&(!wk||(wk==='un'?S.wrong[i].gs:S.wrong[i].n>0)));start(all===true?ids:ids.slice(0,20),'錯題練習',{hint:true})},
  redoall(){ACT.redo(true)},
  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Aaron練習紀錄備份.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)},
  import(){admOpen('import')},
@@ -1356,6 +1449,8 @@ document.addEventListener('input',e=>{if(e.target.classList.contains('fill')&&e.
 document.addEventListener('change',e=>{const t=e.target;
  if(t.name==='cover'){cover=t.value;document.querySelectorAll('.vt').forEach(x=>x.className='vt '+cover);document.querySelectorAll('.cv.show').forEach(x=>x.classList.remove('show'))}
  if(t.id==='ow'){onlyWrong=t.checked;render(false)}
+ if(t.name==='wk'){wk=t.value;wf='';render(false)}
+ if(t.dataset.un!==undefined){const c=S.cur,it=c.items[t.dataset.un];it.un=t.checked;if(c.done)markUn(it,t.checked);save();foot('exam');if(c.done)sync()}
  if(t.name==='wf'){wf=t.value;render(false)}
  if(t.name==='u'||t.name==='t'){cfg[t.name]=[...document.querySelectorAll(`[name=${t.name}]:checked`)].map(x=>x.value);render(false)}
  if(t.name==='n')cfg.n=+t.value;if(t.name==='lv'){cfg.lv=+t.value;render(false)}
