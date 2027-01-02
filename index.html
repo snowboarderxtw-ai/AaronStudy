@@ -1755,10 +1755,10 @@ const exW=w=>scope.includes(w.ex||'a3'); // 弱點與比較表屬於哪次月考
 const weakIt=it=>!it.r||it.un;
 function submit(){
  const c=S.cur;let ok=0;
- c.items.forEach(it=>{const r=it.r=right(it);if(r)ok++;
+ c.items.forEach(it=>{const r=it.r=right(it);if(r)ok++;if(it.ch)it.un=true;
   if(Q[it.id]){const st=S.stat[it.id]=S.stat[it.id]||[0,0];st[r?0:1]++}
   const w=S.wrong[it.id];
-  if(!r){S.wrong[it.id]={n:(w?w.n:0)+1,k:0,ts:Date.now(),u:Date.now(),v:it.v||''};if(S.gone)delete S.gone[it.id]}
+  if(!r){S.wrong[it.id]={n:(w?w.n:0)+1,k:0,ts:Date.now(),u:Date.now(),v:it.v||'',...(it.ch?{gs:1,ch:1}:{})};if(S.gone)delete S.gone[it.id]}
   else if(it.un)markUn(it,true);
   else if(w&&it.hp){w.u=Date.now();it.hk=true}
   else if(w){w.u=Date.now();if(++w.k>=MASTER){const k=sig(getQ(it.id));[it.id,...Object.keys(S.wrong).filter(x=>x.startsWith('g:')&&getQ(x)&&sig(getQ(x))===k)].forEach(x=>{delete S.wrong[x];(S.gone=S.gone||{})[x]=Date.now()});it.grad=true}}});
@@ -1996,7 +1996,7 @@ document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='ps')cfg.set=t
 const subBar=()=>`<div class="row" role="group" aria-label="科目">${Object.keys(SUBJ).filter(k=>SUBJ[k].u).map(k=>`<label class="chip"><input type="radio" name="cs" value="${k}" ${cs===k?'checked':''}><span>${SUBJ[k].n}</span></label>`).join('')}</div>${scopeBar(cs)}`;
 // 考古題標明是哪一次月考
 const srcTag=q=>{const p=PAST.find(p=>p.id===q.src);return p?p.tag:'考古題'};
-const unHtml=(it,i,d)=>it.ch?`<div class="unsure" id="un${i}"><span class="unb">改過答案</span><span>${d&&!it.r?'':'已自動列入不確定清單'}</span></div>`:d&&!it.r?(it.un?'<div class="sub">你有勾「不確定」</div>':''):`<label class="unsure" id="un${i}"><input type="checkbox" data-un="${i}" ${it.un?'checked':''}><span>${d?'這題是猜的，放進錯題本':'不確定'}</span></label>`;
+const unHtml=(it,i,d)=>d&&it.ch?`<div class="unsure"><span class="unb">換過答案，已放進不確定清單</span></div>`:d&&!it.r?(it.un?'<div class="sub">你有勾「不確定」</div>':''):`<label class="unsure" id="un${i}"><input type="checkbox" data-un="${i}" ${it.un?'checked':''}><span>${d?'這題是猜的，放進錯題本':'不確定'}</span></label>`;
 const V={
 learn:learnHtml,
 read:readHtml,
@@ -2036,7 +2036,7 @@ exam(){
    const g=o===it.c,x=it.v===o&&!g;return`<div class="opt ${g?'good':x?'bad':''}"><i>(${L})</i><span>${qh(o)}</span>${g?'<em>正解</em>':x?'<em>你選的</em>':''}</div>`}).join('')}</div>${d&&!answered(it)?'<div class="ans">沒有作答</div>':''}`;
   h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${q.lv?'<span class="adv">進階</span>':''}${q.src?`<span class="adv src">${srcTag(q)}</span>`:''}${qh(q.q)}</div>${q.fig?FIG(q.fig):''}${!d&&c.hint?hintHtml(q,it,i):''}${b}${unHtml(it,i,d)}${d?`<div class="exp">${esc(q.e)}${it.grad?`\n連續答對 ${MASTER} 次，已從錯題本移除。`:''}${it.hk?'\n這題有看提示，所以先留在錯題本，下次不看提示再答一次。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>${solBtns(it.id,i)}`:''}</div></div>`});
  const bad=c.items.filter(i=>!i.r).length,un=c.items.filter(i=>i.r&&i.un).length;
- return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題${un?`（其中 ${un} 題不確定）`:''}，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案。改過答案的題目會自動列入不確定；沒改但用猜的，可以勾「不確定」`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
+ return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題${un?`（其中 ${un} 題不確定）`:''}，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案。換過答案的題目，交卷後會自動放進不確定清單；沒換但用猜的，可以勾「不確定」`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
  ${d&&(bad||un)?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的和不確定的</span></label><button class="btn main" data-go="learn">先看不懂的觀念</button><button class="btn" data-hearall>聽這些題目的講解</button><span class="sub">這些題目已經存進錯題本</span></div>`:''}
  ${d&&!bad?'<p>全部答對！</p>':''}${!d&&c.cp?`<details class="note" open><summary><b>${CP[c.cp].n}</b></summary><p>${key(CP[c.cp].m)}</p><ol class="how">${(CP[c.cp].how||noteHow()).map(x=>`<li>${key(x)}</li>`).join('')}</ol></details>`:''}${h}</div>`},
 weak(){
@@ -2067,14 +2067,14 @@ note(k){
  ${voc.length?`<h2>${cs==='zh'?'語詞解釋':'名詞解釋'}</h2>${TEXTS[u]?'':coverBar(cs==='zh'?'語詞':'名詞','解釋')}<p class="sub">遮住後，點格子看答案，再點一次蓋回去${vw.size?'。紅字是錯題本裡的語詞':''}。</p><div class="tw"><table class="vt ${cover}"><tr><th>${cs==='zh'?'語詞':'名詞'}</th><th>解釋</th></tr>${voc.map(v=>`<tr><td><b class="cv en ${vw.has(v[0])?'miss':''}">${esc(v[0])}</b>${v[2]?`<br><span class="sub">${esc(v[2])}</span>`:''}</td><td><span class="cv zh">${esc(v[1])}</span></td></tr>`).join('')}</table></div>`:''}`},
 wrong(){
  const tot=wrongIds(cs),inK=i=>!wk||(wk==='un'?S.wrong[i].gs:S.wrong[i].n>0),all=tot.filter(inK),ids=wf?all.filter(i=>getQ(i).u===wf):all,nU=tot.filter(i=>S.wrong[i].gs).length,nW=tot.filter(i=>S.wrong[i].n>0).length,ts=Object.keys(SUBJ[cs].u).filter(u=>all.some(i=>getQ(i).u===u));
- if(!tot.length)return`<h1>錯題本</h1>${subBar()}<p>目前沒有題目。考完交卷後，答錯的、改過答案的、勾「不確定」的題目會自動出現在這裡。</p><div class="row"><button class="btn main" data-go="home">去練習</button></div>`;
+ if(!tot.length)return`<h1>錯題本</h1>${subBar()}<p>目前沒有題目。考完交卷後，答錯的、換過答案的、勾「不確定」的題目會自動出現在這裡。</p><div class="row"><button class="btn main" data-go="home">去練習</button></div>`;
  if(!ids.length){if(wf)wf='';else wk='';return V.wrong()}
- return`<h1>錯題本</h1>${subBar()}<p>共 ${tot.length} 題。同一題連續答對 ${MASTER} 次，而且沒有改答案、沒有勾「不確定」、沒有看提示，就會從這裡移除。</p>
+ return`<h1>錯題本</h1>${subBar()}<p>共 ${tot.length} 題。同一題連續答對 ${MASTER} 次，而且沒有換答案、沒有勾「不確定」、沒有看提示，就會從這裡移除。</p>
  <div class="row">${nU?[['','全部',tot.length],['bad','答錯的',nW],['un','不確定的',nU]].filter(x=>x[2]).map(x=>`<label class="chip"><input type="radio" name="wk" value="${x[0]}" ${wk===x[0]?'checked':''}><span>${x[1]} ${x[2]}</span></label>`).join(''):''}</div>
  <div class="row">${ts.length>1?['',...ts].map(t=>`<label class="chip"><input type="radio" name="wf" value="${t}" ${wf===t?'checked':''}><span>${t?SUBJ[cs].u[t]:'全部'}</span></label>`).join(''):''}</div>
  <div class="row"><button class="btn main" data-go="learn">先看觀念再練習</button><button class="btn" data-act="redo">直接練習${ids.length>20?'最常錯的 20 題':`這 ${ids.length} 題`}</button>${ids.length>20?`<button class="btn" data-act="redoall">全部練習（${ids.length} 題）</button>`:''}</div>
  ${ids.map(id=>{const q=getQ(id),w=S.wrong[id];
- return`<div class="w"><div class="sub">${SUBJ[q.s].u[q.u]}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${q.src?`<span class="adv src">${srcTag(q)}</span>`:''}${w.gs?`<span class="unb">${w.ch?'改過答案':'不確定'}</span>`:''}${w.n?`錯 ${w.n} 次`:''}${w.k?` 已連對 ${w.k}／${MASTER} 次`:''}</div><div class="qt">${qh(q.q)}</div>${q.fig?FIG(q.fig):''}<details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${qh(ansOf(q))}</b></div><div class="exp">${esc(q.e)}</div>${solBtns(id)}</details></div>`}).join('')}`},
+ return`<div class="w"><div class="sub">${SUBJ[q.s].u[q.u]}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${q.src?`<span class="adv src">${srcTag(q)}</span>`:''}${w.gs?`<span class="unb">${w.ch?'換過答案':'不確定'}</span>`:''}${w.n?`錯 ${w.n} 次`:''}${w.k?` 已連對 ${w.k}／${MASTER} 次`:''}</div><div class="qt">${qh(q.q)}</div>${q.fig?FIG(q.fig):''}<details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${qh(ansOf(q))}</b></div><div class="exp">${esc(q.e)}</div>${solBtns(id)}</details></div>`}).join('')}`},
 log(){
  const H=S.hist.filter(h=>(h.x||['a3']).some(x=>scope.includes(x)));
  return`<h1>成績紀錄</h1>${scopeBar()}${H.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${H.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>這個範圍還沒有成績。交卷後會自動記錄。</p>'}
@@ -2123,8 +2123,8 @@ document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if
   else{(dr.pick[dr.i]=dr.pick[dr.i]||[]).push(o);dr.bad=true}
   render(false);$('#st'+dr.i).scrollIntoView({block:'nearest'});const f=$('#st'+dr.i+' button:not(:disabled)');if(f)f.focus({preventScroll:true});return}
  if(d.j!==undefined){const it=S.cur.items[d.i],nv=it.o[d.j];if(it.v&&it.v!==nv)chg(it,d.i);it.v=nv;save();b.parentNode.querySelectorAll('.opt').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});foot('exam')}});
-// 改過答案代表不太確定，自動列入不確定清單
-function chg(it,i){if(it.ch)return;it.ch=it.un=true;const l=$('#un'+i);if(l)l.outerHTML=unHtml(it,i,false)}
+// 換過答案代表不太確定：作答時先不顯示，交卷才放進不確定清單
+function chg(it){it.ch=true}
 document.addEventListener('focusin',e=>{const t=e.target;if(t.classList.contains('fill')&&t.dataset.i)t.dataset.old=t.value.trim()});
 document.addEventListener('focusout',e=>{const t=e.target;if(!t.classList.contains('fill')||!t.dataset.i||!S.cur||S.cur.done)return;const o=t.dataset.old,n=t.value.trim();if(o&&n&&norm(o)!==norm(n)){chg(S.cur.items[t.dataset.i],t.dataset.i);save();foot('exam')}t.dataset.old=n||o||''});
 document.addEventListener('input',e=>{if(e.target.classList.contains('fill')&&e.target.dataset.i){S.cur.items[e.target.dataset.i].v=e.target.value.trim();save();foot('exam')}});
