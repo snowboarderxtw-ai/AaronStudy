@@ -993,7 +993,7 @@ ma:{n:'數學',d:'一上第三次定期評量',t:['計算','應用'],ex:{a3:['M1
  about:{M11:'列式、代入求值、化簡、方程式的解、整數解',M12:'代入消去、加減消去、變化題型',M13:'價格、年齡、數字、分配、百分比、速率'},
  key:{M11:'有兩個未知數、都是一次；把 x、y 代進去，兩邊相等就是解',M12:'目標只有一個：先讓一個字母不見',M13:'設兩個未知數，就要找到兩句話，列出兩個式子'},
  how:['先寫{設 x＝什麼、y＝什麼}，不要直接算','題目的每一句話{變成一個式子}','算完把答案{代回題目}檢查']}};
-const PAST=[{id:'F114',s:'zh',n:'復旦 114 學年 一上第三次',d:'考試範圍和這次一樣。照原卷的考點整理，文字有改寫，短文重新寫過；第 17 題被塗掉，沒有收錄。'}];
+const PAST=[{id:'F114',s:'zh',n:'復旦 114 學年度 一上第三次月考',tag:'復旦 114 一上第三次月考',d:'考試範圍和這次一樣。照原卷的考點整理，文字有改寫，短文重新寫過；第 17 題被塗掉，沒有收錄。'}];
 // ===== 圖 =====
 const FIG=f=>{const B='fill="none" stroke="#1f3f63" stroke-width="2"',T=(x,y,s,a='middle',z=16)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="${a}" fill="#1f2b2a">${s}</text>`,svg=(w,h,l,x)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f3f63"/></marker></defs>${x}</svg>`,A=d=>`<path d="${d}" ${B} marker-end="url(#ar)"/>`,R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}" stroke="#1f3f63" stroke-width="2"/>`;
  const[k,d]=Array.isArray(f)?f:[f];
@@ -1006,7 +1006,7 @@ const FIG=f=>{const B='fill="none" stroke="#1f3f63" stroke-width="2"',T=(x,y,s,a
  return''};
 // ===== 復旦考古題（國語） =====
 XQ.push(...[
-['L7','字詞','「鞭數十，驅之別院」的「鞭」是動詞。下面【　】裡的字，哪一個「不是」動詞？',['不【盡】相同','【衣】錦榮歸','一【雪】前恥','【風】葉露穗，竹葉被吹得搖擺'],'「盡」是「完全」，修飾「相同」，是副詞。衣＝穿、雪＝洗刷、風＝吹，都是動作。'],
+['L7','字詞','「鞭數十，驅之別院」的「鞭」是動詞。下面畫線的字，哪一個「不是」動詞？',['不【盡】相同','【衣】錦榮歸','一【雪】前恥','【風】葉露穗，竹葉被吹得搖擺'],'「盡」是「完全」，修飾「相同」，是副詞。衣＝穿、雪＝洗刷、風＝吹，都是動作。'],
 ['L7','字詞','哪一個字和「項為之【強】」的「強」讀音相同？',['倔【強】','【強】迫','【強】壯','勉【強】'],'項為之強、倔強都讀 ㄐㄧㄤˋ。強迫、勉強讀 ㄑㄧㄤˇ，強壯讀 ㄑㄧㄤˊ。'],
 ['L8','字詞','□ 裡填的字，哪一組前後「相同」？',['不共□天／披星□月','潛移□化／□不關心','獨□慧眼／萬事□備','□感親切／□受好評'],'不共戴天、披星戴月都是「戴」。默化／漠不關心，獨具／俱備，倍感／備受，都不一樣。'],
 ['L8','字詞','「有的只是點頭之交，平淡而疏離□有的可以相伴一程，留下許多美麗的回憶□有的是同好……」空格該填哪個標點？',['分號，用來分開並列的句子','逗號，用在語意還沒結束的停頓','句號，用在意思完整的句末','頓號，用來分開並列的詞語'],'「有的……有的……有的……」是並列的長句子，用分號隔開。頓號只能隔開詞語。'],
@@ -1994,6 +1994,8 @@ const hintHtml=(q,it,i)=>`<details class="hint" data-hi="${i}"><summary>看提�
 document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='ps')cfg.set=t.open;if(t.id==='pu')cfg.open=t.open;if(!t.open||!t.dataset||t.dataset.hi===undefined)return;const it=S.cur&&S.cur.items[t.dataset.hi];if(it&&!S.cur.done&&!it.hp){it.hp=true;save()}},true);
 
 const subBar=()=>`<div class="row" role="group" aria-label="科目">${Object.keys(SUBJ).filter(k=>SUBJ[k].u).map(k=>`<label class="chip"><input type="radio" name="cs" value="${k}" ${cs===k?'checked':''}><span>${SUBJ[k].n}</span></label>`).join('')}</div>${scopeBar(cs)}`;
+// 考古題標明是哪一次月考
+const srcTag=q=>{const p=PAST.find(p=>p.id===q.src);return p?p.tag:'考古題'};
 const unHtml=(it,i,d)=>it.ch?`<div class="unsure" id="un${i}"><span class="unb">改過答案</span><span>${d&&!it.r?'':'已自動列入不確定清單'}</span></div>`:d&&!it.r?(it.un?'<div class="sub">你有勾「不確定」</div>':''):`<label class="unsure" id="un${i}"><input type="checkbox" data-un="${i}" ${it.un?'checked':''}><span>${d?'這題是猜的，放進錯題本':'不確定'}</span></label>`;
 const V={
 learn:learnHtml,
@@ -2030,9 +2032,9 @@ exam(){
   if(q.a)b=d?`<div class="ans">${it.r?`你的答案：${esc(it.v)}`:`你的答案：${it.v?`<s>${esc(it.v)}</s>`:'沒有作答'}<br>正確答案：<b>${esc(q.a[0])}</b>`}</div>`
    :`<input class="fill" data-i="${i}" value="${esc(it.v)}" placeholder="在這裡輸入答案" aria-label="第 ${i+1} 題答案" autocomplete="off" autocorrect="off" spellcheck="false">`;
   else b=`<div class="opts">${it.o.map((o,j)=>{const L='ABCD'[j];
-   if(!d)return`<button class="opt ${it.v===o?'sel':''}" aria-pressed="${it.v===o}" data-i="${i}" data-j="${j}"><i>(${L})</i><span>${esc(o)}</span></button>`;
-   const g=o===it.c,x=it.v===o&&!g;return`<div class="opt ${g?'good':x?'bad':''}"><i>(${L})</i><span>${esc(o)}</span>${g?'<em>正解</em>':x?'<em>你選的</em>':''}</div>`}).join('')}</div>${d&&!answered(it)?'<div class="ans">沒有作答</div>':''}`;
-  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${q.lv?'<span class="adv">進階</span>':''}${q.src?'<span class="adv src">考古題</span>':''}${qh(q.q)}</div>${q.fig?FIG(q.fig):''}${!d&&c.hint?hintHtml(q,it,i):''}${b}${unHtml(it,i,d)}${d?`<div class="exp">${esc(q.e)}${it.grad?`\n連續答對 ${MASTER} 次，已從錯題本移除。`:''}${it.hk?'\n這題有看提示，所以先留在錯題本，下次不看提示再答一次。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>${solBtns(it.id,i)}`:''}</div></div>`});
+   if(!d)return`<button class="opt ${it.v===o?'sel':''}" aria-pressed="${it.v===o}" data-i="${i}" data-j="${j}"><i>(${L})</i><span>${qh(o)}</span></button>`;
+   const g=o===it.c,x=it.v===o&&!g;return`<div class="opt ${g?'good':x?'bad':''}"><i>(${L})</i><span>${qh(o)}</span>${g?'<em>正解</em>':x?'<em>你選的</em>':''}</div>`}).join('')}</div>${d&&!answered(it)?'<div class="ans">沒有作答</div>':''}`;
+  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt">${q.lv?'<span class="adv">進階</span>':''}${q.src?`<span class="adv src">${srcTag(q)}</span>`:''}${qh(q.q)}</div>${q.fig?FIG(q.fig):''}${!d&&c.hint?hintHtml(q,it,i):''}${b}${unHtml(it,i,d)}${d?`<div class="exp">${esc(q.e)}${it.grad?`\n連續答對 ${MASTER} 次，已從錯題本移除。`:''}${it.hk?'\n這題有看提示，所以先留在錯題本，下次不看提示再答一次。':''} <button class="say" data-go="note-${q.u}">看重點</button></div>${solBtns(it.id,i)}`:''}</div></div>`});
  const bad=c.items.filter(i=>!i.r).length,un=c.items.filter(i=>i.r&&i.un).length;
  return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題${un?`（其中 ${un} 題不確定）`:''}，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案。改過答案的題目會自動列入不確定；沒改但用猜的，可以勾「不確定」`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
  ${d&&(bad||un)?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的和不確定的</span></label><button class="btn main" data-go="learn">先看不懂的觀念</button><button class="btn" data-hearall>聽這些題目的講解</button><span class="sub">這些題目已經存進錯題本</span></div>`:''}
@@ -2051,7 +2053,7 @@ drill(k){
  const d=dr,c=d.cur,end=d.i>=c.s.length;
  return`<div class="paper"><div class="sub">一步一步練</div><h1>${W.n}</h1><div class="big">${W.m}</div><div class="sub" role="status">目前連對 ${d.run} 題，最高 ${(S.best||{})[k]||0} 題</div>
  <div class="drq">${qh(c.q)}</div>
- ${c.s.slice(0,d.i+1).map((s,i)=>{const done=i<d.i,tried=d.pick[i]||[];return`<div class="step" id="st${i}"><b>${i+1}. ${s.ask}</b><div class="opts">${s.o.map((o,j)=>{const g=done&&o===s.ans,x=tried.includes(o);return done?`<div class="opt ${g?'good':x?'bad':''}"><span>${esc(o)}</span>${g?'<em>對</em>':x?'<em>錯</em>':''}</div>`:`<button class="opt ${x?'bad':''}" data-dr="${j}" ${x?'disabled':''}><span>${esc(o)}</span>${x?'<em>錯，再想想</em>':''}</button>`}).join('')}</div>${done&&s.tip?`<div class="exp">${esc(s.tip)}</div>`:''}</div>`}).join('')}
+ ${c.s.slice(0,d.i+1).map((s,i)=>{const done=i<d.i,tried=d.pick[i]||[];return`<div class="step" id="st${i}"><b>${i+1}. ${s.ask}</b><div class="opts">${s.o.map((o,j)=>{const g=done&&o===s.ans,x=tried.includes(o);return done?`<div class="opt ${g?'good':x?'bad':''}"><span>${qh(o)}</span>${g?'<em>對</em>':x?'<em>錯</em>':''}</div>`:`<button class="opt ${x?'bad':''}" data-dr="${j}" ${x?'disabled':''}><span>${qh(o)}</span>${x?'<em>錯，再想想</em>':''}</button>`}).join('')}</div>${done&&s.tip?`<div class="exp">${esc(s.tip)}</div>`:''}</div>`}).join('')}
  ${end?`<div class="step" id="st${c.s.length}"><p class="drq">${qh(c.full)}</p><div class="row"><button class="btn main" data-act="drnext">下一題</button><button class="btn" data-tp="${k}">考 10 題</button><button class="btn" data-go="weak">回別搞混</button></div></div>`:''}</div>`},
 note(k){
  if(k&&k!=='cmp'&&subOf(k))setCs(subOf(k));const U=SUBJ[cs].u,u=(U[k]&&unitsOf(cs).includes(k))||k==='cmp'?k:unitsOf(cs)[0];curNote=u;const head=`<h1>${SUBJ[cs].n}重點整理</h1>${subBar()}<div class="unav">${[...unitsOf(cs).map(x=>[x,U[x]]),['cmp','相似的比一比']].map(([a,b])=>`<button class="btn ${a===u?'main':''}" data-go="note-${a}" ${a===u?'aria-current="page"':''}>${b}</button>`).join('')}</div>`;
@@ -2072,7 +2074,7 @@ wrong(){
  <div class="row">${ts.length>1?['',...ts].map(t=>`<label class="chip"><input type="radio" name="wf" value="${t}" ${wf===t?'checked':''}><span>${t?SUBJ[cs].u[t]:'全部'}</span></label>`).join(''):''}</div>
  <div class="row"><button class="btn main" data-go="learn">先看觀念再練習</button><button class="btn" data-act="redo">直接練習${ids.length>20?'最常錯的 20 題':`這 ${ids.length} 題`}</button>${ids.length>20?`<button class="btn" data-act="redoall">全部練習（${ids.length} 題）</button>`:''}</div>
  ${ids.map(id=>{const q=getQ(id),w=S.wrong[id];
- return`<div class="w"><div class="sub">${SUBJ[q.s].u[q.u]}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${q.src?'<span class="adv src">考古題</span>':''}${w.gs?`<span class="unb">${w.ch?'改過答案':'不確定'}</span>`:''}${w.n?`錯 ${w.n} 次`:''}${w.k?` 已連對 ${w.k}／${MASTER} 次`:''}</div><div class="qt">${qh(q.q)}</div>${q.fig?FIG(q.fig):''}<details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${esc(ansOf(q))}</b></div><div class="exp">${esc(q.e)}</div>${solBtns(id)}</details></div>`}).join('')}`},
+ return`<div class="w"><div class="sub">${SUBJ[q.s].u[q.u]}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${q.src?`<span class="adv src">${srcTag(q)}</span>`:''}${w.gs?`<span class="unb">${w.ch?'改過答案':'不確定'}</span>`:''}${w.n?`錯 ${w.n} 次`:''}${w.k?` 已連對 ${w.k}／${MASTER} 次`:''}</div><div class="qt">${qh(q.q)}</div>${q.fig?FIG(q.fig):''}<details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${qh(ansOf(q))}</b></div><div class="exp">${esc(q.e)}</div>${solBtns(id)}</details></div>`}).join('')}`},
 log(){
  const H=S.hist.filter(h=>(h.x||['a3']).some(x=>scope.includes(x)));
  return`<h1>成績紀錄</h1>${scopeBar()}${H.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${H.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>這個範圍還沒有成績。交卷後會自動記錄。</p>'}
